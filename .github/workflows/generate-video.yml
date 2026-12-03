@@ -122,7 +122,11 @@ jobs:
           if [ -n "$VOICE" ]; then
             EXTRA_ARGS+=(--voice "$VOICE")
           fi
-          python generate_video.py --script "$SCRIPT_PATH" --out output/final_video.mp4 --media-mode "${MEDIA_MODE:-manual}" "${EXTRA_ARGS[@]}"
+          ENGINE=generate_video.py
+          if [ "$SCRIPT_PATH" = "scripts/acotar/part_01/script.txt" ] && [ "${MEDIA_MODE:-manual}" = "manual" ]; then
+            ENGINE=acotar_preview_v2.py
+          fi
+          python "$ENGINE" --script "$SCRIPT_PATH" --out output/final_video.mp4 --media-mode "${MEDIA_MODE:-manual}" "${EXTRA_ARGS[@]}"
 
       - name: Upload video artifact
         if: ${{ !inputs.plan_only && (inputs.media_mode == 'manual' || inputs.image_test == '') }}
