@@ -1,0 +1,43 @@
+name: Franklin V4 preview QA
+
+on:
+  push:
+    branches: [feature/ai-video-factory-v2]
+    paths: ['.github/workflows/franklin-v4-preview-qa.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: franklin-v4-opening-[ac]
+          path: review
+          run-id: 47402602666
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: franklin-v4-opening-b-recovery
+          path: review/franklin-v4-opening-b
+          run-id: 47404815975
+          github-token: ${{ github.token }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install Pillow
+      - run: python -m tools.franklin_v4_preview_qa review qa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: franklin-v4-frame-and-sound-qa
+          path: qa
+          if-no-files-found: error
+          retention-days: 30
