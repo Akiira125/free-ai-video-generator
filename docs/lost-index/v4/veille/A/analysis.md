@@ -91,3 +91,38 @@ Le début du texte entasse des informations présentées comme révélations : p
 ### MrBallen — FOUND FOOTAGE fuels decades long MYSTERY
 
 Le texte présente un tournage, l’archivage des images et leur redécouverte, avant d’expliquer l’identité de la personne recherchée et son parcours. L’ordre inverse le schéma historique conventionnel. La trace attire l’attention et donne une fonction aux informations biographiques ultérieures. L’interprétation d’images ambiguës et les récits secondaires doivent conserver leur statut d’hypothèses. Pour Franklin, éviter d’assimiler une trace visuelle à une identification sans source indépendante. https://rosetta.to/u/mrballen/found-footage-fuels-decades-long-mystery-warning-graphic-content
+
+
+## Échantillon de durée et de vues par publication
+
+Le filtre de durée > 180 s isole des publications longues des tableaux publics récents. Les directs, podcasts, compilations et versions multiples de même titre peuvent encore coexister. La moyenne et la médiane des vues sont des cumuls à la date de collecte. Elles dépendent fortement de l’âge des publications, qui n’est pas constant entre chaînes. Le nombre d’entrées de 180 s ou moins dans un échantillon ne constitue pas un décompte des Shorts du catalogue.
+
+| Chaîne | Publications > 180 s / accessibles | Durée moyenne | Vues moyennes | Vues médianes |
+|---|---:|---:|---:|---:|
+| Fall of Civilizations | 45/47 | 164 min | 5 068 199 | 3 279 551 |
+| History Time | 41/46 | 117 min | 3 396 182 | 1 314 939 |
+| The Why Files | 39/49 | 125 min | 1 700 305 | 1 523 925 |
+| Fascinating Horror | 44/49 | 12 min | 575 352 | 455 358 |
+| History Hit | 50/50 | 55 min | 381 491 | 198 559 |
+| Kings and Generals | 24/50 | 59 min | 321 731 | 295 472 |
+| MrBallen | 31/50 | 37 min | 1 421 940 | 1 402 317 |
+| Timeline - World History Documentaries | 50/50 | 55 min | 117 969 | 63 782 |
+
+## Lancement de Fall of Civilizations
+
+Dix premières publications visibles dans le catalogue complet du fournisseur. Le compte a été créé le 20 janvier 2019. La première publication apparaît le 21 janvier dans le fuseau du tableau. La série commence par des épisodes de 63 à 98 minutes, puis les premières publications s’allongent. Les trois titres les plus longs parmi ces dix sont publiés en octobre 2019, décembre 2019 et février 2020. Les rééditions suivent un autre calendrier. Comparer les épisodes et leurs rééditions séparément, sans inférer une causalité de leur succès à partir des cumuls actuels.
+
+| Ordre | Titre | Publication | Durée | Vues au relevé |
+|---:|---|---|---:|---:|
+| 1 | 1. Roman Britain - The Work of Giants Crumbled | 2019/01/21 | 01:03:40 | 1,114,030 |
+| 2 | 2. The Bronze Age Collapse - Mediterranean Apocalypse | 2019/01/22 | 01:04:46 | 642,203 |
+| 3 | 3. The Mayan Collapse - Ruins Among the Trees | 2019/02/08 | 01:09:57 | 514,907 |
+| 4 | 4. The Greenland Vikings - Land of the Midnight Sun | 2019/03/25 | 01:22:22 | 553,464 |
+| 5 | 5. The Khmer Empire - Fall of the God Kings | 2019/05/04 | 01:38:42 | 498,645 |
+| 6 | 6. Easter Island - Where Giants Walked | 2019/06/29 | 01:43:46 | 523,898 |
+| 7 | 7. The Songhai Empire - Africa's Age of Gold | 2019/08/29 | 02:16:28 | 874,000 |
+| 8 | 8. The Sumerians - Fall of the First Cities | 2019/10/25 | 02:29:20 | 2,544,413 |
+| 9 | 9. The Aztecs - A Clash of Worlds | 2019/12/16 | 04:14:48 | 785,944 |
+| 10 | 10. China's Han Dynasty - The First Empire in Flames | 2020/02/24 | 02:53:39 | 1,847,890 |
+
+https://digitalcreators.jp/en/channel/en/UCT6Y5JJPKe_JDMivpKgVXew/videos/
