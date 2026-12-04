@@ -1,6 +1,6 @@
 # History & Mysteries commercial launch
 
-The current creative identity is Lost Index. The public-name check found [The Lost Index on YouTube](https://www.youtube.com/channel/UCFBCzxiwF2XmNDlzxyJKVDg) and [Lost Index in music](https://linktr.ee/lost_index). `@lostindexhistory` is the proposed qualified handle. Creation screens provide the authoritative handle check.
+The approved identity is Lost Index. The public-name check found [The Lost Index on YouTube](https://www.youtube.com/channel/UCFBCzxiwF2XmNDlzxyJKVDg) and [Lost Index in music](https://linktr.ee/lost_index). `@lostindexhistory` is the proposed qualified handle. Creation screens provide the authoritative handle check.
 
 | Candidate | Proposed handle | Public screening |
 |---|---|---|
@@ -36,3 +36,16 @@ For the first release, use YouTube Studio for the full documentary and Shorts, M
 | 11 | Short on the two wrecks |
 
 Use metadata and verified clip titles from the rendered release package. Attach the long-form YouTube video as a related video to each Shorts upload where the channel supports it. Use the profile link or platform-appropriate caption for the other networks. Reserve one profile set for History & Mysteries. Publication stays behind final review.
+
+## Accounts and release records
+
+The approved display name is **Lost Index**. The requested handle is **@lostindexhistory**. The platform registration screen determines whether it can be reserved. Create a distinct YouTube channel under the existing Google account, then verify the channel shown in Studio before storing drafts. Use the same display name on the Meta Page, Instagram professional profile and TikTok account. Keep their sign-in and account recovery under the user’s control. [YouTube account setup](https://support.google.com/youtube/answer/1646861) · [Meta account connection](https://business-auth.facebook.com/business/tools/meta-business-suite/get-started)
+
+The local publication queue uses SQLite and accepts a verified review package, a release timestamp with timezone, and a brand profile recorded in the package. Its per-platform media hashes guard against duplicate draft creation. Draft approval, first-party schedule references, confirmed publication URLs, and measurements are separate recorded events. A first-party post can be recorded as live only after its approved review copy is linked to a confirmed public page.
+
+```sh
+python tools/publication_queue.py release-state.sqlite prepare /path/to/review --release-at 2026-12-10T18:00+01:00
+python tools/publication_queue.py release-state.sqlite list
+```
+
+The example timestamp shows the expected input format. The final launch date comes from user approval. [YouTube scheduling](https://support.google.com/youtube/answer/1270709) · [Meta publishing tools](https://business-auth.facebook.com/business/tools/meta-business-suite)
