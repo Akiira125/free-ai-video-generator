@@ -3,8 +3,9 @@
   "status": "provisional_production_profile",
   "language": "en",
   "duration_minutes": {
-    "min": 8,
-    "max": 12
+    "min": 30,
+    "target": 40,
+    "max": null
   },
   "shorts_seconds": {
     "min": 30,
@@ -36,5 +37,30 @@
   },
   "first_topic_candidate": "The disappearance of the Franklin expedition",
   "engine_candidate": "MoneyPrinterTurbo",
-  "archive_acotar": true
+  "archive_acotar": true,
+  "clipper": {
+    "enabled": true,
+    "status": "candidate_selection_not_integrated",
+    "target_clips": 6,
+    "duration_seconds": {
+      "min": 30,
+      "max": 60
+    },
+    "aspect_ratio": "9:16",
+    "platforms": [
+      "youtube",
+      "tiktok",
+      "instagram",
+      "facebook"
+    ],
+    "prefer_existing_scene_timestamps": true,
+    "require_context_and_visual_review": true,
+    "require_human_approval": true,
+    "candidates": [
+      "https://github.com/fralapo/clippyme",
+      "https://github.com/StormFlyer/ai-youtube-shorts-generator",
+      "https://github.com/JASMEHRR/clipforge"
+    ],
+    "paid_api_budget_eur": 0
+  }
 }
