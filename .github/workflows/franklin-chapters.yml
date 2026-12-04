@@ -1,0 +1,127 @@
+name: Franklin chapter production
+on:
+  push:
+    branches: [feature/ai-video-factory-v2]
+    paths: ['.github/workflows/franklin-chapters.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: franklin-chapters-production
+  cancel-in-progress: false
+
+jobs:
+  chapter:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 9
+      matrix:
+        chapter: [0, 1, 2, 3, 4, 5, 6, 7, 8]
+    env:
+      CHAPTER: ${{ matrix.chapter }}
+      HF_HUB_DISABLE_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/download-artifact@v4
+        if: matrix.chapter == 0
+        with:
+          name: franklin-opening-review
+          run-id: 47345010249
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/franklin-approved
+      - name: Install rendering dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg espeak-ng libsndfile1 fonts-dejavu-core
+          echo "AVF_MPT_HOME=$RUNNER_TEMP/moneyprinterturbo" >> "$GITHUB_ENV"
+          if [ "$CHAPTER" != 0 ]; then
+            python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+            python -m pip install kokoro==0.9.4 soundfile Pillow
+          else
+            python -m pip install numpy soundfile Pillow
+          fi
+      - name: Generate this chapter’s narration and archive shots
+        run: |
+          python -m tools.build_franklin_feature projects/franklin "$RUNNER_TEMP/feature.json"
+          python -m tools.franklin_chapters split "$RUNNER_TEMP/feature.json" "$CHAPTER" "$RUNNER_TEMP/chapter.json"
+          REUSE=()
+          if [ "$CHAPTER" = 0 ]; then
+            REUSE=(--reuse "$RUNNER_TEMP/franklin-approved")
+          fi
+          python -m tools.render_franklin_opening "$RUNNER_TEMP/chapter.json" "$RUNNER_TEMP/scenes" --feature --chapter "${REUSE[@]}"
+      - name: Assemble this chapter in MoneyPrinterTurbo
+        run: |
+          bash tools/install_moneyprinterturbo.sh
+          python tools/render_video_project.py "$RUNNER_TEMP/scenes/manifest.json" \
+            --mpt-home "$AVF_MPT_HOME" --out chapter-out --chapter
+          cp "$RUNNER_TEMP/scenes/"{narration.wav,credits-and-timeline.json,storyboard.jpg,shot-02.jpg} chapter-out/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: franklin-chapter-${{ matrix.chapter }}
+          path: |
+            chapter-out/documentary.mp4
+            chapter-out/narration.wav
+            chapter-out/credits-and-timeline.json
+            chapter-out/storyboard.jpg
+            chapter-out/shot-02.jpg
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    needs: chapter
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: franklin-chapter-*
+          path: chapters
+      - name: Install assembly and ClipForge dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg libsndfile1 libgl1 libglib2.0-0t64 fonts-dejavu-core
+          echo "AVF_CLIPFORGE_HOME=$RUNNER_TEMP/clipforge" >> "$GITHUB_ENV"
+          python -m pip install numpy soundfile Pillow
+      - name: Join and align the documentary
+        run: |
+          python -m tools.franklin_chapters join chapters franklin-release
+          python -m tools.franklin_audio franklin-release franklin-documentary.mp4
+      - name: Generate six vertical clips and full transcript
+        run: |
+          bash tools/install_clipforge.sh
+          "$AVF_CLIPFORGE_HOME/.venv/bin/python" tools/clipforge_drafts.py \
+            franklin-release/franklin-documentary.mp4 --engine "$AVF_CLIPFORGE_HOME" \
+            --out franklin-release/shorts --count 6 --preserve-source-audio \
+            --timeline franklin-release/credits-and-timeline.json
+      - name: Verify the release package
+        run: python -m tools.package_franklin_release franklin-release chapters/franklin-chapter-0/shot-02.jpg
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: franklin-commercial-review
+          path: |
+            franklin-release/*.mp4
+            franklin-release/*.json
+            franklin-release/*.srt
+            franklin-release/*.txt
+            franklin-release/*.jpg
+            franklin-release/shorts/drafts/
+            franklin-release/shorts/documentary.en.srt
+            franklin-release/shorts/work/job.log
+          if-no-files-found: warn
+          retention-days: 14

@@ -72,7 +72,7 @@ def load_image(url):
         return ImageOps.exif_transpose(image).convert("RGB")
 
 
-def make_opening(source: Path, out: Path, reuse: Path | None = None, *, feature=False) -> None:
+def make_opening(source: Path, out: Path, reuse: Path | None = None, *, feature=False, chapter=False) -> None:
     plan = json.loads(source.read_text(encoding="utf-8"))
     if plan["voice"] != VOICE:
         raise ValueError(f"Opening narration requires Kokoro {VOICE}")
@@ -149,7 +149,7 @@ def make_opening(source: Path, out: Path, reuse: Path | None = None, *, feature=
         scene["end"] = elapsed / SAMPLE_RATE
 
     duration = elapsed / SAMPLE_RATE
-    if feature and duration < 1800:
+    if feature and not chapter and duration < 1800:
         raise RuntimeError(f"Documentary is only {duration:.3f}s. Add authored material to reach 1800s.")
     if not feature and not 120 <= duration <= 180:
         raise RuntimeError(f"Kokoro opening is {duration:.3f}s. Edit narration to fit 120–180s.")
@@ -214,5 +214,6 @@ if __name__ == "__main__":
     parser.add_argument("out", type=Path)
     parser.add_argument("--reuse", type=Path)
     parser.add_argument("--feature", action="store_true")
+    parser.add_argument("--chapter", action="store_true")
     args = parser.parse_args()
-    make_opening(args.source, args.out, args.reuse, feature=args.feature)
+    make_opening(args.source, args.out, args.reuse, feature=args.feature, chapter=args.chapter)

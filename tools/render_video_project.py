@@ -16,6 +16,7 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--smoke", action="store_true", help="Allow a short technical fixture")
+    mode.add_argument("--chapter", action="store_true", help="Render one chapter for feature assembly")
     mode.add_argument("--review-opening", action="store_true", help="Validate a 2–3 minute 1080p opening")
     args = parser.parse_args()
 
@@ -45,7 +46,7 @@ def main():
             raise RuntimeError(f"Invalid review export: {picture['width']}x{picture['height']}, {duration:.3f}s")
         if abs(float(picture["duration"]) - float(sound["duration"])) > 0.10:
             raise RuntimeError("Review video's audio and picture runtimes differ by more than 100 ms")
-    elif not args.smoke and duration < 1800:
+    elif not args.smoke and not args.chapter and duration < 1800:
         raise RuntimeError(f"Rendered runtime is {duration:.1f}s. A documentary requires 1800s.")
     final = out / "documentary.mp4"
     shutil.copyfile(video, final)
