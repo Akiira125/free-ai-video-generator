@@ -1,0 +1,40 @@
+{
+  "profile": "history_mystery",
+  "status": "provisional_production_profile",
+  "language": "en",
+  "duration_minutes": {
+    "min": 8,
+    "max": 12
+  },
+  "shorts_seconds": {
+    "min": 30,
+    "max": 60
+  },
+  "editorial": {
+    "categories": [
+      "historical mysteries",
+      "unexplained disappearances",
+      "archaeological discoveries",
+      "forgotten history"
+    ],
+    "require_sources": true,
+    "distinguish_fact_hypothesis_legend": true,
+    "disclose_reconstructions": true
+  },
+  "visuals": {
+    "camera": "slow",
+    "max_zoom": 1.1,
+    "avoid_periodic_oscillation": true,
+    "require_scene_relevance": true
+  },
+  "voice": "kokoro:af_heart",
+  "budget_paid_api_eur": 0,
+  "publication": {
+    "platform": "youtube",
+    "require_human_approval": true,
+    "default_visibility": "private"
+  },
+  "first_topic_candidate": "The disappearance of the Franklin expedition",
+  "engine_candidate": "MoneyPrinterTurbo",
+  "archive_acotar": true
+}
