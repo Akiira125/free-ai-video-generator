@@ -9,6 +9,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 import soundfile as sf
 
+from camera_motion import camera_filter
 from kokoro_narration import SAMPLE_RATE, KokoroNarrator
 
 SIZE = (1920, 1080)
@@ -32,6 +33,8 @@ def compose(asset, label, title):
     draw = ImageDraw.Draw(canvas)
     draw.rectangle((x - 3, y - 3, x + art.width + 2, y + art.height + 2), fill="#a89a7c")
     canvas.paste(art, (x, y))
+    overlay = Image.new("RGBA", SIZE)
+    draw = ImageDraw.Draw(overlay)
     font = ImageFont.truetype(str(FONT_ROOT / "DejaVuSans.ttf"), 24)
     draw.text((960, 1030), label, font=font, anchor="ms", fill="#f3e6cf",
               stroke_width=2, stroke_fill="#0b151d")
@@ -39,7 +42,7 @@ def compose(asset, label, title):
         font = ImageFont.truetype(str(FONT_ROOT / "DejaVuSerif.ttf"), 58)
         draw.text((75, 120), "The Franklin\nExpedition", font=font, spacing=12,
                   fill="#f3e6cf", stroke_width=2, stroke_fill="#0b151d")
-    return canvas
+    return canvas, overlay
 
 
 def load_image(url):
@@ -53,12 +56,23 @@ def load_image(url):
         return ImageOps.exif_transpose(image).convert("RGB")
 
 
-def make_opening(source: Path, out: Path) -> None:
+def make_opening(source: Path, out: Path, reuse: Path | None = None, *, feature=False) -> None:
     plan = json.loads(source.read_text(encoding="utf-8"))
     if plan["voice"] != VOICE:
         raise ValueError(f"Opening narration requires Kokoro {VOICE}")
     out.mkdir(parents=True, exist_ok=False)
-    narrator = KokoroNarrator(VOICE)
+    narrator = None
+    opening_count = 0
+    original_audio = None
+    if reuse is not None:
+        previous = json.loads((reuse / "credits-and-timeline.json").read_text(encoding="utf-8"))
+        opening_count = len(previous["scenes"])
+        for original, incoming in zip(previous["scenes"], plan["scenes"][:opening_count], strict=True):
+            if any(original[key] != incoming[key] for key in ("id", "narration", "image")):
+                raise ValueError("Opening narration or source no longer matches approved master")
+        original_audio, rate = sf.read(reuse / "narration.wav")
+        if rate != SAMPLE_RATE:
+            raise ValueError("Approved master has unexpected sample rate")
     tracks = []
     shots = []
     timeline = []
@@ -67,14 +81,22 @@ def make_opening(source: Path, out: Path) -> None:
     elapsed = 0
 
     for index, scene in enumerate(plan["scenes"]):
-        speech = narrator.synthesize(scene["narration"])
-        if not np.isfinite(speech).all() or np.max(np.abs(speech)) < 0.001:
-            raise RuntimeError(f"Invalid narration audio for {scene['id']}")
-        head = round(SAMPLE_RATE * (0.32 if index == 0 else 0.14))
-        tail = round(SAMPLE_RATE * 0.32)
-        frames = (len(speech) + head + tail + SAMPLES_PER_FRAME - 1) // SAMPLES_PER_FRAME
-        length = frames * SAMPLES_PER_FRAME
-        tracks.append(np.pad(speech, (head, length - head - len(speech))))
+        if index < opening_count:
+            length = round((previous["scenes"][index]["end"] - previous["scenes"][index]["start"]) * SAMPLE_RATE)
+            if length % SAMPLES_PER_FRAME:
+                raise RuntimeError("Approved scene is not aligned to a video frame")
+            frames = length // SAMPLES_PER_FRAME
+        else:
+            if narrator is None:
+                narrator = KokoroNarrator(VOICE)
+            speech = narrator.synthesize(scene["narration"])
+            if not np.isfinite(speech).all() or np.max(np.abs(speech)) < 0.001:
+                raise RuntimeError(f"Invalid narration audio for {scene['id']}")
+            head = round(SAMPLE_RATE * (0.32 if index == 0 else 0.14))
+            tail = round(SAMPLE_RATE * 0.32)
+            frames = (len(speech) + head + tail + SAMPLES_PER_FRAME - 1) // SAMPLES_PER_FRAME
+            length = frames * SAMPLES_PER_FRAME
+            tracks.append(np.pad(speech, (head, length - head - len(speech))))
         timeline.append(length)
 
         url = scene["image"]
@@ -83,24 +105,23 @@ def make_opening(source: Path, out: Path) -> None:
         asset = assets[url]
         if scene["id"] == "record-margin":
             asset = asset.crop((0, asset.height // 3, asset.width, asset.height))
-        poster = compose(asset, scene["label"], index == 0)
+        poster, text = compose(asset, scene["label"], index == 0)
         still = out / f"shot-{index:02}.jpg"
         poster.save(still, quality=95)
+        overlay = out / f"legend-{index:02}.png"
+        text.save(overlay)
+        poster.paste(text, mask=text.getchannel("A"))
         shots.append(poster.resize((480, 270), Image.Resampling.LANCZOS))
 
-        # One eased drift per shot, under a six-percent zoom. Fade with
-        # overlapping visual and speech pauses while keeping the timeline intact.
-        progress = f"on/{max(1, frames-1)}"
-        eased = f"({progress})*({progress})*(3-2*({progress}))"
-        zoom = f"1.012+0.048*({eased})" if index % 2 == 0 else f"1.060-0.048*({eased})"
         duration = frames / FPS
-        camera = (f"scale=3840:2160,zoompan=z='{zoom}':"
-                  f"x='(iw-iw/zoom)/2':y='(ih-ih/zoom)/2':d={frames}:s=1920x1080:fps={FPS},"
-                  "setsar=1,fade=in:st=0:d=0.16,"
-                  f"fade=out:st={duration-0.16:.6f}:d=0.16")
+        graph = (f"[0:v]{camera_filter(index, frames, *SIZE, FPS, travel=0.048)}[art];"
+                 "[art][1:v]overlay=format=yuv444:repeatlast=1,"
+                 "fade=in:st=0:d=0.16,"
+                 f"fade=out:st={duration-0.16:.6f}:d=0.16[v]")
         footage = out / f"shot-{index:02}.mp4"
-        ffmpeg("-i", still, "-vf", camera, "-frames:v", frames, "-an", "-c:v",
-               "libx264", "-threads", "3", "-preset", "veryfast", "-crf", "19",
+        ffmpeg("-i", still, "-i", overlay, "-filter_complex_threads", "3",
+               "-filter_complex", graph, "-map", "[v]", "-frames:v", frames, "-an",
+               "-c:v", "libx264", "-threads", "3", "-preset", "veryfast", "-crf", "19",
                "-pix_fmt", "yuv420p", footage)
         story.append({"id": scene["id"], "footage": footage.name,
                       "audio": f"speech-{index:02}.wav", "narration": scene["narration"]})
@@ -109,19 +130,31 @@ def make_opening(source: Path, out: Path) -> None:
         scene["end"] = elapsed / SAMPLE_RATE
 
     duration = elapsed / SAMPLE_RATE
-    if not 120 <= duration <= 180:
+    if feature and duration < 1800:
+        raise RuntimeError(f"Documentary is only {duration:.3f}s. Add authored material to reach 1800s.")
+    if not feature and not 120 <= duration <= 180:
         raise RuntimeError(f"Kokoro opening is {duration:.3f}s. Edit narration to fit 120–180s.")
 
     # Use the same narration treatment as the project's prior Kokoro A/B.
-    sf.write(out / "raw.wav", np.concatenate(tracks), SAMPLE_RATE, subtype="PCM_24")
-    ffmpeg("-i", out / "raw.wav", "-af",
-           "highpass=f=70,acompressor=threshold=0.125:ratio=2:attack=20:release=150,"
-           "loudnorm=I=-19:TP=-2:LRA=11",
-           "-ar", SAMPLE_RATE, "-c:a", "pcm_s24le", out / "narration.wav")
-    narration, rate = sf.read(out / "narration.wav")
-    if rate != SAMPLE_RATE or abs(len(narration) - elapsed) > SAMPLES_PER_FRAME:
-        raise RuntimeError(f"Mastering changed the narration timeline: {len(narration)} vs {elapsed} samples")
-    narration = np.pad(narration[:elapsed], (0, max(0, elapsed - len(narration))))
+    kept = sum(timeline[:opening_count])
+    segments = []
+    if original_audio is not None:
+        if len(original_audio) != kept:
+            raise RuntimeError("Approved narration length does not match the opening")
+        segments.append(original_audio)
+    if tracks:
+        sf.write(out / "raw.wav", np.concatenate(tracks), SAMPLE_RATE, subtype="PCM_24")
+        ffmpeg("-i", out / "raw.wav", "-af",
+               "highpass=f=70,acompressor=threshold=0.125:ratio=2:attack=20:release=150,"
+               "loudnorm=I=-19:TP=-2:LRA=11",
+               "-ar", SAMPLE_RATE, "-c:a", "pcm_s24le", out / "new.wav")
+        narration, rate = sf.read(out / "new.wav")
+        remaining = elapsed - kept
+        if rate != SAMPLE_RATE or abs(len(narration) - remaining) > SAMPLES_PER_FRAME:
+            raise RuntimeError("Mastering changed the narration timeline")
+        segments.append(np.pad(narration[:remaining], (0, max(0, remaining - len(narration)))))
+    narration = np.concatenate(segments)
+    sf.write(out / "narration.wav", narration, SAMPLE_RATE, subtype="PCM_24")
     offset = 0
     for scene, length in zip(story, timeline):
         sf.write(out / scene["audio"], narration[offset:offset+length], SAMPLE_RATE, subtype="PCM_24")
@@ -156,5 +189,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("out", type=Path)
+    parser.add_argument("--reuse", type=Path)
+    parser.add_argument("--feature", action="store_true")
     args = parser.parse_args()
-    make_opening(args.source, args.out)
+    make_opening(args.source, args.out, args.reuse, feature=args.feature)

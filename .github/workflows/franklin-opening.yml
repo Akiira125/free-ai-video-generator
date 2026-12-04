@@ -7,6 +7,7 @@ on:
       - '.github/workflows/franklin-opening.yml'
       - 'projects/franklin/opening.json'
       - 'tools/render_franklin_opening.py'
+      - 'camera_motion.py'
       - 'tools/check_franklin_opening.py'
       - 'tools/franklin_audio.py'
       - 'tools/clipforge_drafts.py'
@@ -35,22 +36,11 @@ jobs:
         with:
           python-version: '3.11'
       - uses: astral-sh/setup-uv@v6
-      - name: Check whether the opening can be reused
-        id: opening
-        run: |
-          if git diff --quiet 7fb2018d1e83dda43e16d6b60099cafec4c2bfe7 HEAD -- \
-              projects/franklin/opening.json tools/render_franklin_opening.py \
-              kokoro_narration.py tools/render_video_project.py tools/install_moneyprinterturbo.sh; then
-            echo "reuse=true" >> "$GITHUB_OUTPUT"
-          fi
-      - name: Retrieve verified horizontal master
-        id: restore
-        continue-on-error: true
-        if: steps.opening.outputs.reuse == 'true'
+      - name: Retrieve approved opening narration
         uses: actions/download-artifact@v4
         with:
           name: franklin-opening-review
-          run-id: 47342767798
+          run-id: 47345010249
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/franklin-master
       - name: Install system and review dependencies
@@ -59,20 +49,11 @@ jobs:
           sudo apt-get install -y ffmpeg espeak-ng libsndfile1 libgl1 libglib2.0-0t64 fonts-dejavu-core
           echo "AVF_MPT_HOME=$RUNNER_TEMP/moneyprinterturbo" >> "$GITHUB_ENV"
           echo "AVF_CLIPFORGE_HOME=$RUNNER_TEMP/clipforge" >> "$GITHUB_ENV"
-          if [ "${{ steps.restore.outcome }}" = 'success' ]; then
-            python -m pip install numpy
-            mkdir franklin-review
-            cp "$RUNNER_TEMP/franklin-master/"{franklin-opening-1080p.mp4,narration.wav,credits-and-timeline.json,storyboard.jpg,render.json} franklin-review/
-          else
-            python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
-            python -m pip install kokoro==0.9.4 soundfile Pillow
-          fi
+          python -m pip install numpy soundfile Pillow
       - name: Generate Kokoro narration and archival shots
-        if: steps.restore.outcome != 'success'
         run: |
-          python -m tools.render_franklin_opening projects/franklin/opening.json "$RUNNER_TEMP/franklin"
+          python -m tools.render_franklin_opening projects/franklin/opening.json "$RUNNER_TEMP/franklin" --reuse "$RUNNER_TEMP/franklin-master"
       - name: Render Full HD opening in MoneyPrinterTurbo
-        if: steps.restore.outcome != 'success'
         run: |
           bash tools/install_moneyprinterturbo.sh
           python tools/render_video_project.py "$RUNNER_TEMP/franklin/manifest.json" \
