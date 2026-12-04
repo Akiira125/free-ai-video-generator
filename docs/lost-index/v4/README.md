@@ -36,7 +36,7 @@ Pour enregistrer un relevé de compteurs, fournir les IDs dans un JSON (`channel
 python -m tools.youtube_public_snapshot ids.json snapshots/2026-12-04.json
 ```
 
-[Positionnement, 30 sujets et calendrier](strategie.md)
+[Positionnement, 30 sujets et calendrier](strategie.md) · [Méthodes et implications éditoriales](veille/SYNTHESE.md) · [Audit horodaté V1](FRANKLIN_V1_AUDIT.md) · [Storyboard V2](../../../projects/franklin/v4/V2_STORYBOARD.md)
 
 ## Coûts et prochaine décision
 
