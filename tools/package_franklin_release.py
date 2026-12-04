@@ -80,6 +80,9 @@ def main(root, ships):
                "title": "The Franklin Expedition: The Last Message from Erebus and Terror",
                "approval_required": True, "publication": "awaiting_review",
                "long_video_release_day": 0, "clips": distribution}
+    release["features"] = [{"video": "franklin-documentary.mp4", "platform": "youtube",
+                            "title": release["title"], "description_file": "youtube-description.txt",
+                            "thumbnail": "franklin-thumbnail.jpg", "captions": "shorts/documentary.en.srt"}]
     (root / "release-metadata.json").write_text(json.dumps(release, indent=2, ensure_ascii=False) + "\n",
                                                 encoding="utf-8")
     (root / "quality.json").write_text(json.dumps(qa, indent=2) + "\n", encoding="utf-8")

@@ -56,11 +56,26 @@ def dates(date):
 
 def make_queue(db, root, release_at):
     release = json.loads((root / "release-metadata.json").read_text(encoding="utf-8"))
-    film = root / "franklin-documentary.mp4"
-    items = [(film, "youtube", dates(release_at), {
-        "title": release["title"], "description": (root / "youtube-description.txt").read_text(encoding="utf-8"),
-        "thumbnail": "franklin-thumbnail.jpg", "captions": "shorts/documentary.en.srt",
-    })]
+    features = release.get("features")
+    if features is None and release["edition"].startswith("franklin-1845"):
+        # Compatibility for the first Franklin review bundle.
+        features = [{"video": "franklin-documentary.mp4", "platform": "youtube",
+                     "title": release["title"], "description_file": "youtube-description.txt",
+                     "thumbnail": "franklin-thumbnail.jpg", "captions": "shorts/documentary.en.srt"}]
+    if not features:
+        raise ValueError("Release manifest must identify its feature assets")
+    items = []
+    anchor = dates(release_at)
+    for feature in features:
+        platform = feature["platform"]
+        if platform not in PLATFORMS:
+            raise ValueError(f"Unknown distribution platform: {platform}")
+        metadata = {k: v for k, v in feature.items()
+                    if k not in ("video", "platform", "description_file", "day_from_long_release")}
+        if feature.get("description_file"):
+            metadata["description"] = (root / feature["description_file"]).read_text(encoding="utf-8")
+        items.append((root / feature["video"], platform,
+                      anchor + timedelta(days=feature.get("day_from_long_release", 0)), metadata))
     for clip in release["clips"]:
         video = root / "shorts" / "drafts" / clip["video"]
         when = anchor + timedelta(days=clip["day_from_long_release"])
