@@ -1,8 +1,10 @@
 from copy import deepcopy
+from io import BytesIO
 import unittest
 
 from tools.editorial_preflight import CHECKS, compile_narrative, evaluate_retention
 from tools.competitive_summary import summarize
+from tools.youtube_public_snapshot import fetch_collection
 
 
 def example():
@@ -88,6 +90,24 @@ class CompetitiveTests(unittest.TestCase):
                "video_url": "https://example.org/1", "source": "https://example.org"}
         with self.assertRaisesRegex(ValueError, "Duplicate"):
             summarize([row, row])
+
+
+class SnapshotTests(unittest.TestCase):
+    def test_partial_response_preserves_missing_id_and_public_value(self):
+        def opener(request, timeout):
+            self.assertTrue(request.full_url.startswith("https://www.googleapis.com/youtube/v3/videos?"))
+            self.assertEqual(timeout, 30)
+            return BytesIO(b'{"items":[{"id":"abcdefghijk","snippet":{"title":"Trial"},'
+                           b'"statistics":{"viewCount":"120"}}]}')
+
+        collection = fetch_collection("videos", ["abcdefghijk", "12345678901"], "test", opener)
+        self.assertEqual(collection["items"]["abcdefghijk"]["statistics"]["viewCount"], "120")
+        self.assertEqual(collection["unreturned_ids"], ["12345678901"])
+        self.assertNotIn("test", str(collection))
+
+    def test_invalid_id_is_rejected_before_fetching(self):
+        with self.assertRaisesRegex(ValueError, "valid public resource IDs"):
+            fetch_collection("videos", ["invalid"], "test")
 
 
 if __name__ == "__main__":

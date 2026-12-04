@@ -30,6 +30,14 @@ Colonnes d'entrée : channel, video_url, observed_on, published, format, views, 
 
 Pour un rafraîchissement daté, relever la chaîne avec [channels.list](https://developers.google.com/youtube/v3/docs/channels/list), l'inventaire public via la playlist uploads et les vues/durées avec [videos.list](https://developers.google.com/youtube/v3/docs/videos/list). Séparer les extractions successives et respecter les [conditions développeurs](https://developers.google.com/youtube/terms/developer-policies). La date du compte ne renseigne pas celle de la première publication. L'absence de vidéo plus ancienne accessible n'établit pas l'absence de publications antérieures. L'usage d'IA, les revenus et la rétention des concurrents requièrent une source publique spécifique.
 
+Pour enregistrer un relevé de compteurs, fournir les IDs dans un JSON (`channels` et `videos`) et définir `AVF_YOUTUBE_API_KEY` avec une clé d'un projet déjà configuré. Le script utilise uniquement les deux endpoints de lecture et écrit un nouveau fichier daté. Les ressources absentes de la réponse sont consignées séparément. La connexion à une clé réelle et la programmation périodique restent à faire.
+
+```sh
+python -m tools.youtube_public_snapshot ids.json snapshots/2026-12-04.json
+```
+
+[Positionnement, 30 sujets et calendrier](strategie.md)
+
 ## Coûts et prochaine décision
 
 - Dépendances du prévol et de la synthèse : Python, bibliothèque standard.
