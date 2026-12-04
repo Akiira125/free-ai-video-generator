@@ -25,3 +25,15 @@ The review checks 120–180 seconds of Full HD video, matching stream durations,
 ## Commercial acceptance
 
 The prepared-media workflow starts after research, scripting and sourcing. A launch candidate also needs a source ledger, footage that supports the narration, long-form captions, a thumbnail, title and description, a rights review and an editorial review of the short excerpts in context. Play back the complete film to verify duration, intelligibility, pacing, visuals, music and caption sync. Reviewers approve publication on the intended account before any YouTube upload.
+
+## V3.2 commercial production
+
+Lost Index is the approved display name. The requested handle is `@lostindexhistory`. History & Mysteries is the single active commercial profile. The generic camera filter and distribution queue accept other production profiles in the future. Their code does not start another channel.
+
+The legacy FFmpeg `zoompan` path turned each fractional camera position and zoom window into an integer crop. With chroma-subsampled input, it also aligned coordinates to the chroma sampling grid. Fractional moves now use an eased corner transform in a full-resolution, 4:4:4 intermediate, evaluated for each frame. Labels are composited after the moving image. The old and new filter paths were exercised on the same extracted Franklin frame. For the steady central portion of the zoom, the maximum frame-to-frame brightness delta relative to its mean fell from 1.369 to 1.190 in this small-frame comparison. All three new trajectories returned their requested frame counts. [FFmpeg zoompan implementation](https://ffmpeg.org/doxygen/trunk/vf__zoompan_8c_source.html) · [FFmpeg perspective filter](https://ffmpeg.org/ffmpeg-filters.html#perspective)
+
+[Opening with the revised camera](https://github.com/Akiira125/free-ai-video-generator/actions/runs/47353910891#artifacts) reused the approved narration and measured 138.45 seconds. Both formats returned zero audio offset at the checked points.
+
+The [Franklin feature script](../projects/franklin/feature-script.txt) builds into 61 scenes across nine chapters. The [chapter workflow](../.github/workflows/franklin-chapters.yml) renders each chapter through MoneyPrinterTurbo and joins the same-frame-rate results with the continuous Kokoro track. ClipForge then selects one editorial excerpt from each of six distinct chapters and reuses the full transcription for the English subtitles. Full-length and short-form reviews are required before approving distribution.
+
+[Lost Index assets and launch notes](../projects/history-mysteries/launch.md) hold the brand screening, page bios and no-subscription distribution route. Connect accounts only once the destination identities are confirmed. The offline queue records approvals and existing platform references before placing new posts.
