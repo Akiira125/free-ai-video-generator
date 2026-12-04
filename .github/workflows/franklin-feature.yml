@@ -1,0 +1,86 @@
+name: Franklin documentary production
+
+on:
+  push:
+    branches: [feature/ai-video-factory-v2]
+    paths:
+      - '.github/workflows/franklin-feature.yml'
+      - 'projects/franklin/feature-script.txt'
+      - 'projects/franklin/feature-assets.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: franklin-production
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 175
+    env:
+      HF_HUB_DISABLE_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: astral-sh/setup-uv@v6
+      - name: Recover the voice-approved opening
+        uses: actions/download-artifact@v4
+        with:
+          name: franklin-opening-review
+          run-id: 47345010249
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/franklin-approved
+      - name: Install rendering dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg espeak-ng libsndfile1 libgl1 libglib2.0-0t64 fonts-dejavu-core
+          echo "AVF_MPT_HOME=$RUNNER_TEMP/moneyprinterturbo" >> "$GITHUB_ENV"
+          echo "AVF_CLIPFORGE_HOME=$RUNNER_TEMP/clipforge" >> "$GITHUB_ENV"
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install kokoro==0.9.4 soundfile Pillow
+      - name: Prepare archive shots and narration
+        run: |
+          python -m tools.build_franklin_feature projects/franklin "$RUNNER_TEMP/feature.json"
+          python -m tools.render_franklin_opening "$RUNNER_TEMP/feature.json" "$RUNNER_TEMP/scenes" \
+            --reuse "$RUNNER_TEMP/franklin-approved" --feature
+      - name: Assemble and align the documentary
+        run: |
+          bash tools/install_moneyprinterturbo.sh
+          python tools/render_video_project.py "$RUNNER_TEMP/scenes/manifest.json" \
+            --mpt-home "$AVF_MPT_HOME" --out franklin-release
+          mv franklin-release/documentary.mp4 franklin-release/franklin-documentary.mp4
+          cp "$RUNNER_TEMP/scenes/"{narration.wav,credits-and-timeline.json,storyboard.jpg} franklin-release/
+          python -m tools.franklin_audio franklin-release franklin-documentary.mp4
+      - name: Generate the six vertical clips and full transcript
+        run: |
+          bash tools/install_clipforge.sh
+          "$AVF_CLIPFORGE_HOME/.venv/bin/python" tools/clipforge_drafts.py \
+            franklin-release/franklin-documentary.mp4 --engine "$AVF_CLIPFORGE_HOME" \
+            --out franklin-release/shorts --count 6 --preserve-source-audio \
+            --timeline franklin-release/credits-and-timeline.json
+      - name: Verify the release package
+        run: |
+          python -m tools.package_franklin_release franklin-release "$RUNNER_TEMP/scenes/shot-02.jpg"
+      - name: Save review files
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: franklin-commercial-review
+          path: |
+            franklin-release/*.mp4
+            franklin-release/*.json
+            franklin-release/*.jpg
+            franklin-release/*.txt
+            franklin-release/shorts/drafts/
+            franklin-release/shorts/documentary.en.srt
+            franklin-release/shorts/work/job.log
+          if-no-files-found: warn
+          retention-days: 14

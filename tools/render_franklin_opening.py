@@ -45,6 +45,22 @@ def compose(asset, label, title):
     return canvas, overlay
 
 
+def evidence_diagram(scene):
+    image = Image.new("RGB", (1480, 900), "#13242e")
+    draw = ImageDraw.Draw(image)
+    title = ImageFont.truetype(str(FONT_ROOT / "DejaVuSerif.ttf"), 58)
+    body = ImageFont.truetype(str(FONT_ROOT / "DejaVuSans.ttf"), 44)
+    draw.text((120, 122), scene["chapter"], font=title, fill="#f3e6cf")
+    for idx, item in enumerate(scene["diagram"]):
+        y = 319 + idx * 164
+        color = "#f3ca86" if idx == scene["highlight"] else "#bdcbd0"
+        if idx:
+            draw.line((170, y - 146, 170, y - 18), fill="#69818d", width=4)
+        draw.ellipse((154, y - 15, 186, y + 17), fill=color)
+        draw.text((248, y), item, font=body, anchor="lm", fill=color)
+    return image
+
+
 def load_image(url):
     data = subprocess.check_output([
         "curl", "--fail", "--silent", "--show-error", "--location",
@@ -99,11 +115,14 @@ def make_opening(source: Path, out: Path, reuse: Path | None = None, *, feature=
             tracks.append(np.pad(speech, (head, length - head - len(speech))))
         timeline.append(length)
 
-        url = scene["image"]
-        if url not in assets:
-            assets[url] = load_image(url)
-        asset = assets[url]
-        if scene["id"] == "record-margin":
+        if "diagram" in scene:
+            asset = evidence_diagram(scene)
+        else:
+            url = scene["image"]
+            if url not in assets:
+                assets[url] = load_image(url)
+            asset = assets[url]
+        if scene["id"] == "record-margin" or scene.get("detail"):
             asset = asset.crop((0, asset.height // 3, asset.width, asset.height))
         poster, text = compose(asset, scene["label"], index == 0)
         still = out / f"shot-{index:02}.jpg"
@@ -121,7 +140,7 @@ def make_opening(source: Path, out: Path, reuse: Path | None = None, *, feature=
         footage = out / f"shot-{index:02}.mp4"
         ffmpeg("-i", still, "-i", overlay, "-filter_complex_threads", "3",
                "-filter_complex", graph, "-map", "[v]", "-frames:v", frames, "-an",
-               "-c:v", "libx264", "-threads", "3", "-preset", "veryfast", "-crf", "19",
+               "-c:v", "libx264", "-threads", "3", "-preset", "veryfast", "-crf", "23" if feature else "19",
                "-pix_fmt", "yuv420p", footage)
         story.append({"id": scene["id"], "footage": footage.name,
                       "audio": f"speech-{index:02}.wav", "narration": scene["narration"]})
@@ -170,6 +189,10 @@ def make_opening(source: Path, out: Path, reuse: Path | None = None, *, feature=
     plan["audio"] = {"engine": "Kokoro-82M", "voice": VOICE, "speed": 0.95,
                      "sample_rate": SAMPLE_RATE, "ambience": "Original procedural audio"}
     plan["duration"] = duration
+    if feature:
+        start_times = {scene["id"]: scene["start"] for scene in plan["scenes"]}
+        for chapter in plan["chapters"]:
+            chapter["start"] = start_times[chapter["first_scene"]]
     (out / "credits-and-timeline.json").write_text(json.dumps(plan, ensure_ascii=False, indent=2) + "\n",
                                                    encoding="utf-8")
 
@@ -177,7 +200,7 @@ def make_opening(source: Path, out: Path, reuse: Path | None = None, *, feature=
     for index, shot in enumerate(shots):
         contact.paste(shot, ((index % 2) * 480, (index // 2) * 270))
     contact.save(out / "storyboard.jpg", quality=91)
-    manifest = {"project_id": "franklin-opening", "settings": {
+    manifest = {"project_id": "franklin-feature" if feature else "franklin-opening", "settings": {
         "width": 1920, "height": 1080, "fps": FPS,
         "narration_volume": 1.0, "bgm_volume": 0.4,
     }, "scenes": story, "bgm": "bed.wav"}

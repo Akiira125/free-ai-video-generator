@@ -8,8 +8,8 @@ import wave
 import numpy as np
 
 
-def main(root):
-    opening = root / "franklin-opening-1080p.mp4"
+def main(root, filename="franklin-opening-1080p.mp4"):
+    opening = root / filename
     source = root / "narration.wav"
     credits = json.loads((root / "credits-and-timeline.json").read_text(encoding="utf-8"))
     rate = int(credits["audio"]["sample_rate"])
@@ -36,4 +36,4 @@ def main(root):
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]))
+    main(Path(sys.argv[1]), *sys.argv[2:])

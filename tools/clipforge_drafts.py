@@ -55,6 +55,7 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--count", type=int, choices=range(1, 21), default=6)
     parser.add_argument("--preserve-source-audio", action="store_true")
+    parser.add_argument("--timeline", type=Path, help="Spread review candidates across editorial chapters")
     args = parser.parse_args()
     video = args.video.resolve(strict=True)
     engine = args.engine.resolve(strict=True)
@@ -68,6 +69,17 @@ def main():
     from config import load_config
     from pipeline import run_job
 
+    chapters = None
+    if args.timeline:
+        plan = json.loads(args.timeline.read_text(encoding="utf-8"))
+        chapters = [chapter["start"] for chapter in plan["chapters"]] + [plan["duration"]]
+        build_windows = highlights.build_windows
+
+        def dense_windows(transcript, cfg, max_windows=24):
+            return build_windows(transcript, cfg, max_windows=max(max_windows, 210))
+
+        highlights.build_windows = dense_windows
+
     # The upstream mock only samples the first ten windows and assigns
     # pseudo-random scores. Keep mock metadata but use ClipForge's existing
     # transcript scoring across every window for candidate selection.
@@ -76,7 +88,17 @@ def main():
     def complete_with_rule_based_highlights(task, schema_name, prompt, **kwargs):
         if task == "highlight_candidates":
             windows = kwargs["context"]["windows"]
-            return {"candidates": highlights.rule_based_candidates(windows, kwargs["cfg"])}
+            ranked = sorted(highlights.rule_based_candidates(windows, kwargs["cfg"]),
+                            key=lambda candidate: candidate["score"], reverse=True)
+            if chapters:
+                # Ships, first winter, ice, margin, Inuit accounts, wrecks.
+                distinct = []
+                for number in (1, 2, 3, 4, 5, 7):
+                    distinct.extend([candidate for candidate in ranked
+                                     if chapters[number] <= candidate["start"]
+                                     and candidate["end"] <= chapters[number+1]][:1])
+                return {"candidates": distinct}
+            return {"candidates": ranked}
         return complete_json(task, schema_name, prompt, **kwargs)
 
     llm.complete_json = complete_with_rule_based_highlights
@@ -158,6 +180,12 @@ def main():
         })
     bundle = out / "drafts"
     bundle.mkdir()
+    if args.timeline:
+        transcript = json.loads((out / "work" / ".done_transcribe.json").read_text(encoding="utf-8"))
+        cfg["captions"]["max_words_per_line"] = 8
+        captions_file = out / "documentary.en.srt"
+        captions.write_srt(transcript["words"], captions_file, cfg)
+        bound_srt(captions_file, plan["duration"])
     for clip, record in zip(clips, records):
         export = bundle / record["video"]
         if args.preserve_source_audio:
