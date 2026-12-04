@@ -21,6 +21,7 @@ def main():
     out.mkdir(parents=True, exist_ok=False)
 
     sys.path.insert(0, str(engine))
+    import captions
     import highlights
     import llm
     from config import load_config
@@ -39,6 +40,30 @@ def main():
 
     llm.complete_json = complete_with_rule_based_highlights
 
+    caption_clip = captions.caption_clip
+
+    def caption_with_bounded_words(video_path, words, *args, **kwargs):
+        duration = float(subprocess.check_output([
+            "ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+            "stream=duration", "-of", "default=noprint_wrappers=1:nokey=1", str(video_path),
+        ], text=True))
+        bounded = []
+        for word in words:
+            start = max(0.0, float(word["start"]))
+            end = min(duration, float(word["end"]))
+            if end - start >= 0.002:
+                bounded.append({**word, "start": start, "end": end})
+        return caption_clip(video_path, bounded, *args, **kwargs)
+
+    def format_srt_timestamp(seconds):
+        minutes, milliseconds = divmod(round(max(seconds, 0) * 1000), 60000)
+        hours, minutes = divmod(minutes, 60)
+        seconds, milliseconds = divmod(milliseconds, 1000)
+        return f"{hours:02}:{minutes:02}:{seconds:02},{milliseconds:03}"
+
+    captions.caption_clip = caption_with_bounded_words
+    captions._srt_ts = format_srt_timestamp
+
     cfg = load_config(engine / "config.yaml")
     cfg["llm"]["provider"] = "mock"
     cfg["viral_v2"].update(enabled=False, allow_upload=False)
@@ -49,6 +74,7 @@ def main():
     cfg["captions"]["preset"] = "clean-minimal"
     cfg["reframe"]["output"].update(width=1080, height=1920)
     cfg["style"]["enabled"] = False
+    cfg["style"]["cta"]["enabled"] = False
     cfg["classify"]["enabled"] = False
 
     job = run_job(str(video), cfg, provider="mock", job_dir=out / "work",

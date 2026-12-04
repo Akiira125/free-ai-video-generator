@@ -67,9 +67,11 @@ def main(root):
     stamp = r"(\d\d:\d\d:\d\d,\d{3})"
     intervals = [(time_seconds(first), time_seconds(second))
                  for first, second in re.findall(stamp + r" --> " + stamp, text)]
-    if not intervals or any(not 0 <= start < end <= clip["duration"] + 0.10
-                            for start, end in intervals):
-        raise RuntimeError("Caption cue outside the verified clip")
+    bad = [(start, end) for start, end in intervals
+           if not 0 <= start < end <= clip["duration"] + 0.10]
+    if not intervals or bad or len(intervals) != text.count("-->"):
+        raise RuntimeError(f"Invalid SRT cues for {clip['duration']:.3f}s: {bad}; "
+                           f"{len(intervals)} parsed of {text.count('-->')}")
     checks["vertical_caption_cues"] = len(intervals)
     (root / "quality.json").write_text(json.dumps(checks, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(checks, indent=2), flush=True)
