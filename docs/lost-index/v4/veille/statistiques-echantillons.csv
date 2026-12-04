@@ -1,0 +1,31 @@
+group,channel,duration_known_long_samples,dated_counted_long_samples,sample_mean_duration_seconds,sample_mean_views,sample_median_views,sample_n_age_90_days_or_less,sample_recent_median_views,sample_median_lifetime_views_per_day
+A,Fall of Civilizations,3,3,14977.3,14216499,689957,1,689957,9999.38
+A,LEMMiNO,3,3,3808,26212748.7,30300493,0,,12462.41
+A,History Time,3,3,7140.7,9485395.7,302895,1,162995,5433.17
+A,The Why Files,3,3,7478.7,13304989.7,3988121,2,2866985.0,116389.93
+A,Fascinating Horror,3,3,625.7,2150923.7,362823,2,327984.0,36282.3
+A,History Hit,3,3,5321,3820588.3,114836,2,92753.5,8202.57
+A,Kings and Generals,3,3,5254,6868759.3,138669,2,114612.5,27733.8
+A,Barely Sociable,2,2,7380,2100000,2100000.0,0,,3808.66
+A,MrBallen,3,3,1949,6145364.7,905712,2,665910.5,301904.0
+A,Timeline - World History Documentaries,3,3,2748.3,9509068.3,51228,2,44346.5,17076.0
+B,History with Cy,3,3,1993.7,2004578.3,113147,2,67936.5,2760.86
+B,Ancient Americas,3,3,2456.3,998197.7,239121,1,239121,1466.9
+B,Cambrian Chronicles,2,2,1417.5,1347632.5,1347632.5,0,,1144.58
+B,The History of the World,3,2,7744.7,11918284,11918284.0,0,,4770.14
+B,World of Antiquity,3,3,1620.7,454158,238474,1,238474,10000.0
+B,Ancient Sites Girl,3,0,2784.3,,,0,,
+B,House of History,3,3,1088.3,191865.3,124202,2,249298.0,4159.93
+B,Maritime Horrors,3,3,1876.7,2580820.3,1526046,0,,727.38
+B,Brick Immortar,3,2,6828,3141015,3141015.0,0,,2854.52
+B,Part-Time Explorer,4,4,3075,2955325.2,2037267.5,2,184880.5,3500.11
+C,History Mysteries,3,1,598.3,106,106,0,,0.22
+C,Untold History,3,2,1071.3,270100,270100.0,0,,968.47
+C,Dark History Mysteries,3,0,1361.3,,,0,,
+C,History With Sary,3,0,1844.7,,,0,,
+C,Shipwreck History,3,2,621.3,1097,1097.0,0,,2.68
+C,Alex's Forgotten Worlds,3,0,7622.7,,,0,,
+C,History Unwalled,3,1,1856.7,1200000,1200000,0,,5660.38
+C,Unsolved Mysteries Of History,3,0,955,,,0,,
+C,Dark History Documentaries,3,0,1679.3,,,0,,
+C,To-History,3,1,8585,4400,4400,0,,10.68

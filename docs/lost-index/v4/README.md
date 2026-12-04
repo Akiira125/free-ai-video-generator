@@ -22,6 +22,10 @@ Pour la rétention, joindre une note entière de 0 à 4 et une observation à ch
 
 ## Observations concurrentielles
 
+[30 chaînes](veille/chaines.csv) · [92 entrées vidéo](veille/videos.csv) · [Statistiques de l'échantillon](veille/statistiques-echantillons.csv) · [Identifiants utilisables pour actualisation](veille/identifiants-publics.json)
+
+La base réunit trois groupes de dix chaînes. Les 92 lignes sont des titres repérés, avec 68 liens directs confirmés. Dix vidéos ont une transcription directe ou un extrait d'ouverture examiné. Une autre a été abordée via un podcast apparenté. Les autres observations reposent sur les pages, chapitres, crédits, catalogues et emballages publics. Les angles détaillés n'établissent ni le visionnage direct des 90 vidéos ni les mesures audiovisuelles approfondies des 15 demandées.
+
 ```sh
 python -m tools.competitive_summary observations.csv summary.csv
 ```
