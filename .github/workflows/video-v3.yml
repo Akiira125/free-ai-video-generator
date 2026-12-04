@@ -61,12 +61,21 @@ jobs:
             MANIFEST="$RUNNER_TEMP/media/manifest.json"
             RENDER_ARGS+=(--smoke)
           else
-            MANIFEST="$(realpath -e -- "$INPUT_MANIFEST")"
-            [[ "$MANIFEST" == "$GITHUB_WORKSPACE"/projects/*.json ]]
+            SOURCE="$(realpath -e -- "$INPUT_MANIFEST")"
+            [[ "$SOURCE" == "$GITHUB_WORKSPACE"/projects/*.json ]]
+            python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+            python -m pip install kokoro==0.9.4 soundfile
+            python -m tools.prepare_video_project "$SOURCE" --out "$RUNNER_TEMP/narration"
+            MANIFEST="$RUNNER_TEMP/narration/manifest.json"
           fi
           python tools/render_video_project.py "$MANIFEST" \
-            --mpt-home "$AVF_MPT_HOME" --clipforge-home "$AVF_CLIPFORGE_HOME" \
-            --out output-v3 "${RENDER_ARGS[@]}"
+            --mpt-home "$AVF_MPT_HOME" --out output-v3 "${RENDER_ARGS[@]}"
+      - name: Install ClipForge
+        run: bash tools/install_clipforge.sh
+      - name: Extract and validate six vertical drafts
+        run: |
+          "$AVF_CLIPFORGE_HOME/.venv/bin/python" tools/clipforge_drafts.py output-v3/documentary.mp4 \
+            --engine "$AVF_CLIPFORGE_HOME" --out output-v3/shorts
       - name: Save review media and diagnostics
         uses: actions/upload-artifact@v4
         if: always()

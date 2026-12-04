@@ -23,6 +23,8 @@ root = Path(sys.argv[1])
 replacements = {
     "mediapipe": "mediapipe==0.10.21",
     "numpy": "numpy==1.26.4",
+    "jax": "jax==0.4.38",
+    "jaxlib": "jaxlib==0.4.38",
     "opencv-contrib-python": "opencv-contrib-python==4.11.0.86",
     "opencv-python": "",
     "opencv-python-headless": "",
