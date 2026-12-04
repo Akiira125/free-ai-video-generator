@@ -66,5 +66,10 @@
     "upstream": "https://github.com/JASMEHRR/clipforge",
     "revision": "78420b5cf6e6d8aed9b06bd44b58f397b029a733",
     "installer": "tools/install_clipforge.sh"
+  },
+  "commercial": {
+    "active_brand": "history-mysteries",
+    "first_release": "franklin-1845",
+    "state": "in_production"
   }
 }

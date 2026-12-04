@@ -63,7 +63,7 @@ def make_queue(db, root, release_at):
     })]
     for clip in release["clips"]:
         video = root / "shorts" / "drafts" / clip["video"]
-        when = dates(release_at) + timedelta(days=clip["day_from_long_release"])
+        when = anchor + timedelta(days=clip["day_from_long_release"])
         items.extend((video, platform, when, clip[platform]) for platform in PLATFORMS if platform != "youtube")
 
     digests = {media: hash_file(media) for media in dict.fromkeys(item[0] for item in items)}
