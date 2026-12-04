@@ -1,0 +1,62 @@
+name: Franklin V4 editorial openings
+
+on:
+  push:
+    branches: [feature/ai-video-factory-v2]
+    paths:
+      - '.github/workflows/franklin-v4-openings.yml'
+      - 'projects/franklin/v4/[abc].json'
+      - 'tools/franklin_v4_opening.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: franklin-v4-openings-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        version: [a, b, c]
+    env:
+      VERSION: ${{ matrix.version }}
+      HF_HUB_DISABLE_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: astral-sh/setup-uv@v6
+      - name: Install CPU dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg espeak-ng libsndfile1 libgl1 libglib2.0-0t64 fonts-dejavu-core
+          echo "AVF_MPT_HOME=$RUNNER_TEMP/moneyprinterturbo" >> "$GITHUB_ENV"
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install kokoro==0.9.4 soundfile Pillow
+      - name: Prepare archive shots and approved Kokoro voice
+        run: |
+          python -m tools.render_franklin_opening "projects/franklin/v4/$VERSION.json" "$RUNNER_TEMP/variant" --feature --chapter
+      - name: Assemble in MoneyPrinterTurbo
+        run: |
+          bash tools/install_moneyprinterturbo.sh
+          python tools/render_video_project.py "$RUNNER_TEMP/variant/manifest.json" \
+            --mpt-home "$AVF_MPT_HOME" --out "$RUNNER_TEMP/assembled" --chapter
+      - name: Mix and verify the review master
+        run: |
+          python -m tools.franklin_v4_opening "$RUNNER_TEMP/variant" "$RUNNER_TEMP/assembled" review "$VERSION"
+      - name: Save review files
+        uses: actions/upload-artifact@v4
+        with:
+          name: franklin-v4-opening-${{ matrix.version }}
+          path: review/
+          if-no-files-found: error
+          retention-days: 30

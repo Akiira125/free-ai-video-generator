@@ -1,0 +1,118 @@
+{
+  "title": "Franklin — Where the evidence stops",
+  "variant": "C",
+  "editorial_direction": "Cinematic investigation",
+  "voice": "af_heart",
+  "scenes": [
+    {
+      "id": "wrecks",
+      "narration": "Two ships vanished on the same expedition. When search teams finally located both wrecks, they lay in different places. We know where the ships went down. How they got there is another matter.",
+      "label": "Lost Index • Evidence graphic",
+      "image": null,
+      "source": null,
+      "rights": "Original Lost Index graphic",
+      "diagram": [
+        "2014 · HMS Erebus located",
+        "2016 · HMS Terror located",
+        "Two ships · Two wreck sites"
+      ],
+      "chapter": "The wreck sites",
+      "highlight": 2,
+      "fact_sources": [
+        "https://www.canada.ca/en/parks-canada/news/2017/09/the_wrecks_of_hmserebusandhmsterror.html"
+      ],
+      "cue": "silence"
+    },
+    {
+      "id": "location",
+      "narration": "The note from King William Island puts the ships together when the survivors left them. The wreck sites show where each ship ultimately went down. There is a gap between those two pieces of evidence.",
+      "label": "John Brown • Search map, 1860",
+      "image": "https://upload.wikimedia.org/wikipedia/commons/a/ad/%281860%29_Map_of_the_probable_routes_taken_by_HMS_Erebus_and_HMS_Terror_during_Franklin%27s_lost_expedition_%26_results_of_McClintock%27s_Arctic_Expedition.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:(1860)_Map_of_the_probable_routes_taken_by_HMS_Erebus_and_HMS_Terror_during_Franklin's_lost_expedition_%26_results_of_McClintock's_Arctic_Expedition.jpg",
+      "rights": "Public domain per source page; archival image, composed/cropped for video",
+      "fact_sources": [
+        "https://canadianmysteries.ca/sites/franklin/archive/text/FranklinVictoryPoint_en.htm",
+        "https://www.canada.ca/en/parks-canada/news/2017/09/the_wrecks_of_hmserebusandhmsterror.html"
+      ],
+      "cue": "exploration"
+    },
+    {
+      "id": "unknown",
+      "narration": "The ships could move with the ice. Whether people returned to either ship is another question. The note cannot tell us what happened after it was written, and a wreck location alone cannot answer it.",
+      "label": "Victory Point Record • April 1848",
+      "image": "https://upload.wikimedia.org/wikipedia/commons/9/94/Franklinexpeditionnote.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Franklinexpeditionnote.jpg",
+      "rights": "Public domain per source page; archival image, composed/cropped for video",
+      "fact_sources": [
+        "https://canadianmysteries.ca/sites/franklin/archive/text/FranklinVictoryPoint_en.htm",
+        "https://www.canada.ca/en/parks-canada/news/2017/09/the_wrecks_of_hmserebusandhmsterror.html"
+      ],
+      "cue": "tension",
+      "detail": true
+    },
+    {
+      "id": "voices",
+      "narration": "Inuit witnesses and the people who preserved their accounts add a line of evidence that no British logbook can supply. Their knowledge also helped guide the modern searches for both wrecks.",
+      "label": "Lost Index • Evidence graphic",
+      "image": null,
+      "source": null,
+      "rights": "Original Lost Index graphic",
+      "diagram": [
+        "Written record · The British expedition",
+        "Oral histories · Inuit knowledge",
+        "Archaeology · The wrecks"
+      ],
+      "chapter": "Three lines of evidence",
+      "highlight": 1,
+      "fact_sources": [
+        "https://www.canada.ca/en/parks-canada/news/2017/09/the_wrecks_of_hmserebusandhmsterror.html"
+      ],
+      "cue": "discovery"
+    },
+    {
+      "id": "distinction",
+      "narration": "These sources give us different things: a planned march, accounts gathered on the ground, and two sites underwater. We can put them side by side and see where they agree, where they don't, and what they leave open.",
+      "label": "The Illustrated London News • 1845",
+      "image": "https://upload.wikimedia.org/wikipedia/commons/0/08/HMS_Erebus_and_Terror_-_ILN_1845.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:HMS_Erebus_and_Terror_-_ILN_1845.jpg",
+      "rights": "Public domain per source page; archival image, composed/cropped for video",
+      "fact_sources": [
+        "https://canadianmysteries.ca/sites/franklin/archive/text/FranklinVictoryPoint_en.htm",
+        "https://www.canada.ca/en/parks-canada/news/2017/09/the_wrecks_of_hmserebusandhmsterror.html"
+      ],
+      "cue": "reflection"
+    },
+    {
+      "id": "question",
+      "narration": "That's how we'll investigate what happened after the men abandoned Erebus and Terror. The first step is to pin down the last place we can put the crews and both ships together.",
+      "label": "Lost Index • Evidence graphic",
+      "image": null,
+      "source": null,
+      "rights": "Original Lost Index graphic",
+      "diagram": [
+        "Last joint position · 1848",
+        "The planned route · South",
+        "The question · What followed?"
+      ],
+      "chapter": "What survives",
+      "highlight": 0,
+      "fact_sources": [
+        "https://canadianmysteries.ca/sites/franklin/archive/text/FranklinVictoryPoint_en.htm",
+        "https://parks.canada.ca/lhn-nhs/nu/epaveswrecks/culture/histoire-history/expedition"
+      ],
+      "cue": "discovery"
+    }
+  ],
+  "chapters": [
+    {
+      "first_scene": "wrecks",
+      "title": "Where the evidence stops"
+    }
+  ],
+  "facts": [
+    "https://canadianmysteries.ca/sites/franklin/archive/text/FranklinVictoryPoint_en.htm",
+    "https://parks.canada.ca/lhn-nhs/nu/epaveswrecks/culture/histoire-history/expedition",
+    "https://parks.canada.ca/lhn-nhs/nu/epaveswrecks/culture/histoire-history/suivant-next",
+    "https://www.canada.ca/en/parks-canada/news/2017/09/the_wrecks_of_hmserebusandhmsterror.html"
+  ]
+}
