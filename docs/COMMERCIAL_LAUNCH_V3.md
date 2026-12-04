@@ -18,6 +18,8 @@ The fixture uses synthetic speech and static test footage. It exercises the rend
 
 The Franklin workflow renders the first scenes of the actual English documentary. It requires Kokoro af_heart at speed 0.95 and preserves the earlier project settings for narration processing. The archival sources and planned edits live in [the opening script and shot list](../projects/franklin/opening.json). Each shot has a slow eased camera move and its length comes from its Kokoro audio. MoneyPrinterTurbo packages the 1920 × 1080 opening with original quiet ambience. ClipForge extracts one vertical draft, transcribes the existing audio with Faster Whisper and burns captions.
 
+[Verified Franklin run 47345010249](https://github.com/Akiira125/free-ai-video-generator/actions/runs/47345010249) exported a 138.45-second horizontal opening and a 35.70-second vertical excerpt. After aligning both tracks to their source timelines, all six waveform comparisons measured 0 ms offset at the checked points. All 28 vertical caption cues fall inside the video.
+
 The review checks 120–180 seconds of Full HD video, matching stream durations, six voiced waveform samples across the original and the two exports, and caption cues within the vertical runtime. Reviewers must listen to the opening before the 40-minute render is authorized. The [production dossier](../projects/franklin/production-dossier.md) holds research, the full-film storyboard, draft narration and metadata. No release is scheduled.
 
 ## Commercial acceptance
