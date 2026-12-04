@@ -1,6 +1,5 @@
 {
   "name": "Lost Index",
-  "distinguishing_name": "Lost Index History",
   "candidate_handle": "lostindexhistory",
   "availability": "verification at registration needed",
   "language": "en",
@@ -17,5 +16,7 @@
     "brass": "#c49a59",
     "slate": "#617987"
   },
-  "assets": "provisional wordmark pending the display-name decision"
+  "assets": "final naming, awaiting verification at platform registration",
+  "approved_name": "Lost Index",
+  "approved_handle": "lostindexhistory"
 }
