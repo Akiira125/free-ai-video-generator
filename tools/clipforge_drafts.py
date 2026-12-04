@@ -1,6 +1,7 @@
 """Run inside ClipForge's environment. Export drafts from a local video."""
 import argparse
 import json
+from itertools import combinations
 from pathlib import Path
 import shutil
 import subprocess
@@ -19,8 +20,23 @@ def main():
     out.mkdir(parents=True, exist_ok=False)
 
     sys.path.insert(0, str(engine))
+    import highlights
+    import llm
     from config import load_config
     from pipeline import run_job
+
+    # The upstream mock only samples the first ten windows and assigns
+    # pseudo-random scores. Keep mock metadata but use ClipForge's existing
+    # transcript scoring across every window for candidate selection.
+    complete_json = llm.complete_json
+
+    def complete_with_rule_based_highlights(task, schema_name, prompt, **kwargs):
+        if task == "highlight_candidates":
+            windows = kwargs["context"]["windows"]
+            return {"candidates": highlights.rule_based_candidates(windows, kwargs["cfg"])}
+        return complete_json(task, schema_name, prompt, **kwargs)
+
+    llm.complete_json = complete_with_rule_based_highlights
 
     cfg = load_config(engine / "config.yaml")
     cfg["llm"]["provider"] = "mock"
@@ -42,7 +58,6 @@ def main():
         raise RuntimeError(f"ClipForge selected {len(clips)} clips, expected six")
 
     # ClipForge allows short shared context between distinct excerpts.
-    from itertools import combinations
     for first, second in combinations(clips, 2):
         overlap = min(first["end"], second["end"]) - max(first["start"], second["start"])
         shorter = min(first["end"] - first["start"], second["end"] - second["start"])
@@ -66,6 +81,7 @@ def main():
         srt = Path(clip["srt"])
         if "-->" not in srt.read_text(encoding="utf-8"):
             raise RuntimeError(f"No timed captions: {srt}")
+        print(f"Verified {path.parent.name}: {duration:.3f}s, 1080x1920, audio and timed captions", flush=True)
 
         name = f"clip_{clip['index']:02d}"
         records.append({
