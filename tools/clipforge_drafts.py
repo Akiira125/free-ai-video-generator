@@ -54,6 +54,7 @@ def main():
     parser.add_argument("--engine", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--count", type=int, choices=range(1, 21), default=6)
+    parser.add_argument("--preserve-source-audio", action="store_true")
     args = parser.parse_args()
     video = args.video.resolve(strict=True)
     engine = args.engine.resolve(strict=True)
@@ -158,7 +159,19 @@ def main():
     bundle = out / "drafts"
     bundle.mkdir()
     for clip, record in zip(clips, records):
-        shutil.copyfile(clip["path"], bundle / record["video"])
+        export = bundle / record["video"]
+        if args.preserve_source_audio:
+            # The crop pass can seek a few frames away from the transcript
+            # boundary. Use the same source audio timeline as the subtitles.
+            subprocess.run([
+                "ffmpeg", "-nostdin", "-v", "error", "-i", clip["path"],
+                "-ss", f"{record['source_start']:.6f}", "-i", str(video),
+                "-map", "0:v:0", "-map", "1:a:0", "-af",
+                f"apad,atrim=duration={record['duration']:.6f}", "-c:v", "copy",
+                "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(export),
+            ], check=True)
+        else:
+            shutil.copyfile(clip["path"], export)
         caption_file = bundle / record["captions"]
         shutil.copyfile(clip["srt"], caption_file)
         bound_srt(caption_file, record["duration"])

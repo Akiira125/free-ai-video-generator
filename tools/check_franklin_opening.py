@@ -41,8 +41,10 @@ def compare_audio(original, rendered, start_seconds, label):
         score = correls[index] / (np.linalg.norm(sample) * np.linalg.norm(reference-reference.mean()))
         if not np.isfinite(score) or score < 0.75:
             raise RuntimeError(f"Original narration check failed for {label}: {score:.3f}")
-        results.append({"correlation": round(float(score), 3),
-                        "offset_ms": round(float((index-lag)*1000/RATE), 1)})
+        offset_ms = round(float((index-lag)*1000/RATE), 1)
+        if abs(offset_ms) > 40:
+            raise RuntimeError(f"Audio alignment exceeds 40 ms for {label}: {offset_ms} ms")
+        results.append({"correlation": round(float(score), 3), "offset_ms": offset_ms})
     return results
 
 

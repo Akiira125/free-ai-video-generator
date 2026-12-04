@@ -4,15 +4,17 @@ on:
   push:
     branches: [feature/ai-video-factory-v2]
     paths:
+      - '.github/workflows/franklin-opening.yml'
       - 'projects/franklin/opening.json'
       - 'tools/render_franklin_opening.py'
-      - 'kokoro_narration.py'
       - 'tools/check_franklin_opening.py'
+      - 'tools/franklin_audio.py'
       - 'tools/clipforge_drafts.py'
   workflow_dispatch:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: franklin-opening-review-${{ github.ref }}
@@ -28,34 +30,63 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
       - uses: astral-sh/setup-uv@v6
-      - name: Install system and Kokoro dependencies
+      - name: Check whether the opening can be reused
+        id: opening
+        run: |
+          if git diff --quiet 7fb2018d1e83dda43e16d6b60099cafec4c2bfe7 HEAD -- \
+              projects/franklin/opening.json tools/render_franklin_opening.py \
+              kokoro_narration.py tools/render_video_project.py tools/install_moneyprinterturbo.sh; then
+            echo "reuse=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Retrieve verified horizontal master
+        id: restore
+        continue-on-error: true
+        if: steps.opening.outputs.reuse == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: franklin-opening-review
+          run-id: 47342767798
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/franklin-master
+      - name: Install system and review dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg espeak-ng libsndfile1 libgl1 libglib2.0-0t64 fonts-dejavu-core
           echo "AVF_MPT_HOME=$RUNNER_TEMP/moneyprinterturbo" >> "$GITHUB_ENV"
           echo "AVF_CLIPFORGE_HOME=$RUNNER_TEMP/clipforge" >> "$GITHUB_ENV"
-          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
-          python -m pip install kokoro==0.9.4 soundfile Pillow
+          if [ "${{ steps.restore.outcome }}" = 'success' ]; then
+            python -m pip install numpy
+            mkdir franklin-review
+            cp "$RUNNER_TEMP/franklin-master/"{franklin-opening-1080p.mp4,narration.wav,credits-and-timeline.json,storyboard.jpg,render.json} franklin-review/
+          else
+            python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+            python -m pip install kokoro==0.9.4 soundfile Pillow
+          fi
       - name: Generate Kokoro narration and archival shots
+        if: steps.restore.outcome != 'success'
         run: |
           python -m tools.render_franklin_opening projects/franklin/opening.json "$RUNNER_TEMP/franklin"
       - name: Render Full HD opening in MoneyPrinterTurbo
+        if: steps.restore.outcome != 'success'
         run: |
           bash tools/install_moneyprinterturbo.sh
           python tools/render_video_project.py "$RUNNER_TEMP/franklin/manifest.json" \
             --mpt-home "$AVF_MPT_HOME" --out franklin-review --review-opening
           mv franklin-review/documentary.mp4 franklin-review/franklin-opening-1080p.mp4
           cp "$RUNNER_TEMP/franklin/"{narration.wav,credits-and-timeline.json,storyboard.jpg} franklin-review/
+      - name: Lock the narration mix to the timeline
+        run: python -m tools.franklin_audio franklin-review
       - name: Extract a captioned ClipForge excerpt
         run: |
           bash tools/install_clipforge.sh
           "$AVF_CLIPFORGE_HOME/.venv/bin/python" tools/clipforge_drafts.py \
             franklin-review/franklin-opening-1080p.mp4 \
-            --engine "$AVF_CLIPFORGE_HOME" --out franklin-review/shorts --count 1
+            --engine "$AVF_CLIPFORGE_HOME" --out franklin-review/shorts --count 1 --preserve-source-audio
           python -m tools.check_franklin_opening franklin-review
       - name: Save review files
         if: always()
