@@ -1,0 +1,73 @@
+name: Franklin opening review
+
+on:
+  push:
+    branches: [feature/ai-video-factory-v2]
+    paths:
+      - '.github/workflows/franklin-opening.yml'
+      - 'projects/franklin/opening.json'
+      - 'tools/render_franklin_opening.py'
+      - 'tools/check_franklin_opening.py'
+      - 'tools/clipforge_drafts.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: franklin-opening-review-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      HF_HUB_DISABLE_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: astral-sh/setup-uv@v6
+      - name: Install system and Kokoro dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg espeak-ng libsndfile1 libgl1 libglib2.0-0t64 fonts-dejavu-core
+          echo "AVF_MPT_HOME=$RUNNER_TEMP/moneyprinterturbo" >> "$GITHUB_ENV"
+          echo "AVF_CLIPFORGE_HOME=$RUNNER_TEMP/clipforge" >> "$GITHUB_ENV"
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install kokoro==0.9.4 soundfile Pillow
+      - name: Generate Kokoro narration and archival shots
+        run: |
+          python -m tools.render_franklin_opening projects/franklin/opening.json "$RUNNER_TEMP/franklin"
+      - name: Render Full HD opening in MoneyPrinterTurbo
+        run: |
+          bash tools/install_moneyprinterturbo.sh
+          python tools/render_video_project.py "$RUNNER_TEMP/franklin/manifest.json" \
+            --mpt-home "$AVF_MPT_HOME" --out franklin-review --review-opening
+          mv franklin-review/documentary.mp4 franklin-review/franklin-opening-1080p.mp4
+          cp "$RUNNER_TEMP/franklin/"{narration.wav,credits-and-timeline.json,storyboard.jpg} franklin-review/
+      - name: Extract a captioned ClipForge excerpt
+        run: |
+          bash tools/install_clipforge.sh
+          "$AVF_CLIPFORGE_HOME/.venv/bin/python" tools/clipforge_drafts.py \
+            franklin-review/franklin-opening-1080p.mp4 \
+            --engine "$AVF_CLIPFORGE_HOME" --out franklin-review/shorts --count 1
+          python -m tools.check_franklin_opening franklin-review
+      - name: Save review files
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: franklin-opening-review
+          path: |
+            franklin-review/*.mp4
+            franklin-review/*.wav
+            franklin-review/*.json
+            franklin-review/*.jpg
+            franklin-review/shorts/drafts/
+            franklin-review/shorts/work/job.log
+          if-no-files-found: warn
+          retention-days: 14

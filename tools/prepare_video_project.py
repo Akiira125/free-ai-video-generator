@@ -6,9 +6,11 @@ from pathlib import Path
 from kokoro_narration import SAMPLE_RATE, KokoroNarrator
 
 
-def prepare(source: Path, out: Path, voice: str) -> Path:
+def prepare(source: Path, out: Path, voice: str, *, commercial: bool = False) -> Path:
     manifest = json.loads(source.read_text(encoding="utf-8"))
     media_root = source.parent
+    if commercial and voice != "af_heart":
+        raise ValueError("Commercial narration requires Kokoro af_heart")
     seen = set()
     for scene in manifest["scenes"]:
         identifier = scene["id"]
@@ -16,6 +18,8 @@ def prepare(source: Path, out: Path, voice: str) -> Path:
             raise ValueError(f"Duplicate scene ID: {identifier}")
         seen.add(identifier)
         scene["footage"] = str((media_root / scene["footage"]).resolve(strict=True))
+        if commercial and scene.get("audio"):
+            raise ValueError(f"Supply narration text instead of prerecorded audio for {identifier}")
         if scene.get("audio"):
             scene["audio"] = str((media_root / scene["audio"]).resolve(strict=True))
     if manifest.get("bgm"):
@@ -44,8 +48,9 @@ def main():
     parser.add_argument("manifest", type=Path)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--voice", default="af_heart")
+    parser.add_argument("--commercial", action="store_true")
     args = parser.parse_args()
-    prepare(args.manifest.resolve(strict=True), args.out, args.voice)
+    prepare(args.manifest.resolve(strict=True), args.out, args.voice, commercial=args.commercial)
 
 
 if __name__ == "__main__":

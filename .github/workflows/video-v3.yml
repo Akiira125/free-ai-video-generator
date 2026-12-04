@@ -1,22 +1,12 @@
 name: Video Factory V3
 
 on:
-  push:
-    branches: [feature/ai-video-factory-v2]
-    paths:
-      - '.github/workflows/video-v3.yml'
-      - 'tools/*video*.py'
-      - 'kokoro_narration.py'
-      - 'projects/history_mystery/**'
-      - 'tools/clipforge_drafts.py'
-      - 'tools/install_clipforge.sh'
-      - 'tools/install_moneyprinterturbo.sh'
   workflow_dispatch:
     inputs:
       manifest:
-        description: Prepared project JSON and media already committed under projects/. Leave empty for the technical fixture.
+        description: Prepared project and media under projects/. Run only after voice approval.
         type: string
-        required: false
+        required: true
 
 permissions:
   contents: read
@@ -43,7 +33,7 @@ jobs:
       - name: Install system dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg espeak-ng libsndfile1 libgl1 libglib2.0-0t64
+          sudo apt-get install -y ffmpeg libsndfile1 libgl1 libglib2.0-0t64
           ffmpeg -version
           ffprobe -version
           echo "AVF_MPT_HOME=$RUNNER_TEMP/moneyprinterturbo" >> "$GITHUB_ENV"
@@ -52,24 +42,13 @@ jobs:
         run: bash tools/install_moneyprinterturbo.sh
       - name: Render project and measure its runtime
         run: |
-          RENDER_ARGS=()
-          if [ -z "$INPUT_MANIFEST" ] && [ -f projects/history_mystery/manifest.json ]; then
-            INPUT_MANIFEST=projects/history_mystery/manifest.json
-          fi
-          if [ -z "$INPUT_MANIFEST" ]; then
-            python tools/make_video_smoke_fixture.py "$RUNNER_TEMP/media"
-            MANIFEST="$RUNNER_TEMP/media/manifest.json"
-            RENDER_ARGS+=(--smoke)
-          else
-            SOURCE="$(realpath -e -- "$INPUT_MANIFEST")"
-            [[ "$SOURCE" == "$GITHUB_WORKSPACE"/projects/*.json ]]
-            python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
-            python -m pip install kokoro==0.9.4 soundfile
-            python -m tools.prepare_video_project "$SOURCE" --out "$RUNNER_TEMP/narration"
-            MANIFEST="$RUNNER_TEMP/narration/manifest.json"
-          fi
-          python tools/render_video_project.py "$MANIFEST" \
-            --mpt-home "$AVF_MPT_HOME" --out output-v3 "${RENDER_ARGS[@]}"
+          SOURCE="$(realpath -e -- "$INPUT_MANIFEST")"
+          [[ "$SOURCE" == "$GITHUB_WORKSPACE"/projects/*.json ]]
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install kokoro==0.9.4 soundfile
+          python -m tools.prepare_video_project "$SOURCE" --out "$RUNNER_TEMP/narration" --commercial
+          python tools/render_video_project.py "$RUNNER_TEMP/narration/manifest.json" \
+            --mpt-home "$AVF_MPT_HOME" --out output-v3
       - name: Install ClipForge
         run: bash tools/install_clipforge.sh
       - name: Extract and validate six vertical drafts

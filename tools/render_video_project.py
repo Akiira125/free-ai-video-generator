@@ -14,7 +14,9 @@ def main():
     parser.add_argument("--mpt-home", type=Path, required=True)
     parser.add_argument("--clipforge-home", type=Path)
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--smoke", action="store_true", help="Allow a short technical fixture")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--smoke", action="store_true", help="Allow a short technical fixture")
+    mode.add_argument("--review-opening", action="store_true", help="Validate a 2–3 minute 1080p opening")
     args = parser.parse_args()
 
     manifest = args.manifest.resolve(strict=True)
@@ -33,13 +35,24 @@ def main():
         ["ffprobe", "-v", "error", "-show_entries", "format=duration",
          "-of", "default=noprint_wrappers=1:nokey=1", str(video)], text=True,
     ))
-    if not args.smoke and duration < 1800:
+    if args.review_opening:
+        streams = json.loads(subprocess.check_output(
+            ["ffprobe", "-v", "error", "-show_streams", "-of", "json", str(video)], text=True,
+        ))["streams"]
+        picture = next(stream for stream in streams if stream["codec_type"] == "video")
+        sound = next(stream for stream in streams if stream["codec_type"] == "audio")
+        if not 120 <= duration <= 180 or (picture["width"], picture["height"]) != (1920, 1080):
+            raise RuntimeError(f"Invalid review export: {picture['width']}x{picture['height']}, {duration:.3f}s")
+        if abs(float(picture["duration"]) - float(sound["duration"])) > 0.10:
+            raise RuntimeError("Review video's audio and picture runtimes differ by more than 100 ms")
+    elif not args.smoke and duration < 1800:
         raise RuntimeError(f"Rendered runtime is {duration:.1f}s. A documentary requires 1800s.")
     final = out / "documentary.mp4"
     shutil.copyfile(video, final)
     (out / "render.json").write_text(json.dumps({
         "engine": "MoneyPrinterTurbo v1.3.11", "duration": duration,
         "review_status": "pending", "technical_fixture": args.smoke,
+        "review_opening": args.review_opening,
     }, indent=2) + "\n", encoding="utf-8")
     print(f"Rendered and probed {final}: {duration:.2f} seconds", flush=True)
 

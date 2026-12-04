@@ -13,6 +13,7 @@ def main():
     parser.add_argument("video", type=Path)
     parser.add_argument("--engine", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--count", type=int, choices=range(1, 21), default=6)
     args = parser.parse_args()
     video = args.video.resolve(strict=True)
     engine = args.engine.resolve(strict=True)
@@ -44,18 +45,18 @@ def main():
     cfg["upload"].update(auto_enabled=False, require_approval=True)
     cfg["render"].update(compute="cpu", use_nvenc="never", parallel_workers=1)
     cfg["whisper"]["model_override"] = "small"
-    cfg["clips"].update(min_seconds=30, max_seconds=60, target_count=6)
+    cfg["clips"].update(min_seconds=30, max_seconds=60, target_count=args.count)
     cfg["captions"]["preset"] = "clean-minimal"
     cfg["reframe"]["output"].update(width=1080, height=1920)
     cfg["style"]["enabled"] = False
     cfg["classify"]["enabled"] = False
 
     job = run_job(str(video), cfg, provider="mock", job_dir=out / "work",
-                  target_count=6, full_transcribe=True, style_refine=False,
+                  target_count=args.count, full_transcribe=True, style_refine=False,
                   aspect="9:16", subs_mode="ignore")
     clips = [clip for clip in job["clips"] if clip.get("kept")]
-    if len(clips) != 6:
-        raise RuntimeError(f"ClipForge selected {len(clips)} clips, expected six")
+    if len(clips) != args.count:
+        raise RuntimeError(f"ClipForge selected {len(clips)} clips, expected {args.count}")
 
     # ClipForge allows short shared context between distinct excerpts.
     for first, second in combinations(clips, 2):
