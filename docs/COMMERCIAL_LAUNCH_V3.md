@@ -1,15 +1,13 @@
 # Commercial launch V3
 
-ACOTAR is a closed technical experiment, never publish it. User-provided final render measured 592.394792 seconds, 1920x1080, H264/AAC. 30 scenes, eight reused images, semantic QA absent. Camera 12-second oscillation is too fast per user feedback.
+The channel covers history and mysteries in English. A documentary targets 40 minutes with a 30-minute minimum. Use original narration, identify reconstructions, and distinguish documented facts from hypotheses. The closed ACOTAR experiment stays out of commercial work.
 
-## Goal
-One topic input -> researched original script -> scene plan -> rights-cleared relevant visuals -> narration -> montage -> captions -> thumbnail and metadata -> human review -> authorized YouTube upload. No paid calls without consent. No automatic public posting before approval.
+## Rendering and clips
 
-## Implementation priority
-Evaluate MoneyPrinterTurbo upstream as an executable baseline, not just documentation. Inspect its license, configuration, script/material/audio/subtitle modules and run an isolated end-to-end job. Compare ShortGPT and AI Automation Studio only for gaps. Reuse existing Kokoro/FFmpeg where beneficial. Preserve main and backup-v1. Cloud-first, 8GB RAM Intel Iris Xe laptop. Do not require heavy local GPU. Keep Wan/ComfyUI optional.
+The development branch contains the Video Factory V3 GitHub Actions workflow for Ubuntu and Python 3.11. It installs MoneyPrinterTurbo v1.3.11 and ClipForge in separate environments. The renderer uses MoneyPrinterTurbo's local video-project module to assemble prepared clips and narration in manifest order. It reads no paid-provider credentials and requires FFmpeg and FFprobe. ClipForge uses CPU, Faster Whisper Small, and its keyless scoring and metadata. After processing, the review bundle requires six 1080 × 1920 clips with speech audio, timed captions, and a measured duration of 30–60 seconds. Draft metadata identifies the target social platforms. Uploads stay disabled.
 
-## Acceptance
-First real original video, no ACOTAR, with source ledger, no repeated irrelevant assets, measured duration, reviewable MP4, thumbnail, metadata, cost log. A private YouTube upload only after explicit approval and OAuth setup. Public publication after review. Verify platform monetization eligibility and avoid repetitive low-value content and unauthorized sports footage. No revenue promises.
+A development push affecting the pipeline runs the synthetic lighthouse fixture unless a production manifest is present at `projects/history_mystery/manifest.json`. The fixture uses synthetic speech and is for engineering checks. The production path accepts the upstream [local video project manifest](https://github.com/harry0703/MoneyPrinterTurbo/blob/v1.3.11/docs/video-projects.md). List scenes in chapter order and place footage and optional sound files beside the manifest. Each narrated scene can supply `audio` or leave that field absent to synthesize its `narration` with the English Kokoro `af_heart` voice on CPU. Supply only licensed production assets. GitHub Actions retains the review artifact for seven days.
 
-## Status
-This is a recorded scope decision, not an implemented end-to-end pipeline. External baseline execution and provider credentials remain unverified. First niche and language not yet confirmed; English sports biography is a candidate, not a binding choice.
+## Commercial acceptance
+
+The prepared-media workflow starts after research, scripting and sourcing. A launch candidate also needs a source ledger, footage that supports the narration, long-form captions, a thumbnail, title and description, a rights review and an editorial review of the short excerpts in context. Play back the complete film to verify duration, intelligibility, pacing, visuals, music and caption sync. Reviewers approve publication on the intended account before any YouTube upload.
