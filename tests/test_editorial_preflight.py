@@ -1,8 +1,11 @@
 from copy import deepcopy
 from io import BytesIO
+from pathlib import Path
+import tempfile
 import unittest
 
 from tools.editorial_preflight import CHECKS, compile_narrative, evaluate_retention
+from tools.clipforge_drafts import load_editorial_windows, select_editorial_candidates
 from tools.competitive_summary import summarize
 from tools.youtube_public_snapshot import fetch_collection
 
@@ -108,6 +111,32 @@ class SnapshotTests(unittest.TestCase):
     def test_invalid_id_is_rejected_before_fetching(self):
         with self.assertRaisesRegex(ValueError, "valid public resource IDs"):
             fetch_collection("videos", ["invalid"], "test")
+
+
+
+class ClipEditorialTests(unittest.TestCase):
+    def test_selects_an_opening_that_can_stand_alone(self):
+        windows = [{"id": "letter", "start": 10, "last_start": 13, "end": 48}]
+        candidates = [
+            {"start": 14, "end": 46}, {"start": 12, "end": 48}, {"start": 10, "end": 45},
+        ]
+        self.assertEqual(select_editorial_candidates(candidates, windows), [candidates[1]])
+
+    def test_window_does_not_silently_change_the_promise(self):
+        with self.assertRaisesRegex(RuntimeError, "letter"):
+            select_editorial_candidates([{"start": 15, "end": 45}], [
+                {"id": "letter", "start": 10, "last_start": 13, "end": 48},
+            ])
+
+    def test_rejects_repeated_ranges(self):
+        with tempfile.TemporaryDirectory() as work:
+            path = Path(work) / "windows.json"
+            path.write_text(
+                '[{"id":"a","start":0,"last_start":3,"end":35},'
+                '{"id":"b","start":30,"last_start":33,"end":70}]', encoding="utf-8",
+            )
+            with self.assertRaisesRegex(ValueError, "Overlapping"):
+                load_editorial_windows(path, count=2)
 
 
 if __name__ == "__main__":

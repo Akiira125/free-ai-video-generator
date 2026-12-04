@@ -2,6 +2,7 @@
 import argparse
 import json
 from itertools import combinations
+from math import isfinite
 from pathlib import Path
 import re
 import shutil
@@ -48,6 +49,40 @@ def bound_srt(path, duration):
     path.write_text("\n\n".join(entries) + "\n", encoding="utf-8")
 
 
+def select_editorial_candidates(ranked, windows):
+    selected = []
+    for window in windows:
+        # Keep the existing ClipForge score inside each approved evidence beat.
+        valid = [candidate for candidate in ranked
+                 if window["start"] <= candidate["start"] <= window["last_start"]
+                 and candidate["end"] <= window["end"]]
+        if not valid:
+            raise RuntimeError(f"No ClipForge candidate fits editorial window {window['id']}")
+        selected.append(valid[0])
+    return selected
+
+
+def load_editorial_windows(path, count):
+    windows = json.loads(path.read_text(encoding="utf-8-sig"))
+    if not isinstance(windows, list) or len(windows) != count:
+        raise ValueError(f"Supply exactly {count} editorial windows")
+    prior_end = 0.0
+    identifiers = set()
+    for window in windows:
+        key = window["id"]
+        start, last_start, end = (window[field] for field in ("start", "last_start", "end"))
+        if not isinstance(key, str) or not key.strip() or key in identifiers:
+            raise ValueError(f"Missing or duplicate editorial window id: {key!r}")
+        if any(type(value) not in (int, float) or not isfinite(value)
+               for value in (start, last_start, end)):
+            raise ValueError(f"Invalid timestamps for editorial window {key}")
+        if not prior_end <= start <= last_start <= end - 30:
+            raise ValueError(f"Overlapping or too short editorial window: {key}")
+        prior_end = end
+        identifiers.add(key)
+    return windows
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("video", type=Path)
@@ -56,7 +91,10 @@ def main():
     parser.add_argument("--count", type=int, choices=range(1, 21), default=6)
     parser.add_argument("--preserve-source-audio", action="store_true")
     parser.add_argument("--timeline", type=Path, help="Spread review candidates across editorial chapters")
+    parser.add_argument("--editorial-windows", type=Path,
+                        help="Use explicit clip windows and latest permissible starts in seconds")
     args = parser.parse_args()
+    windows_spec = load_editorial_windows(args.editorial_windows, args.count) if args.editorial_windows else None
     video = args.video.resolve(strict=True)
     engine = args.engine.resolve(strict=True)
     out = args.out.resolve()
@@ -73,6 +111,7 @@ def main():
     if args.timeline:
         plan = json.loads(args.timeline.read_text(encoding="utf-8"))
         chapters = [chapter["start"] for chapter in plan["chapters"]] + [plan["duration"]]
+    if args.timeline or windows_spec:
         build_windows = highlights.build_windows
 
         def dense_windows(transcript, cfg, max_windows=24):
@@ -90,6 +129,8 @@ def main():
             windows = kwargs["context"]["windows"]
             ranked = sorted(highlights.rule_based_candidates(windows, kwargs["cfg"]),
                             key=lambda candidate: candidate["score"], reverse=True)
+            if windows_spec:
+                return {"candidates": select_editorial_candidates(ranked, windows_spec)}
             if chapters:
                 # Ships, first winter, ice, margin, Inuit accounts, wrecks.
                 distinct = []

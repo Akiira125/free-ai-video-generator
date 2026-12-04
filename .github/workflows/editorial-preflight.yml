@@ -6,6 +6,7 @@ on:
       - '.github/workflows/editorial-preflight.yml'
       - 'tools/editorial_preflight.py'
       - 'tools/competitive_summary.py'
+      - 'tools/clipforge_drafts.py'
       - 'tools/youtube_public_snapshot.py'
       - 'tests/test_editorial_preflight.py'
       - 'tools/editorial_sound.py'
