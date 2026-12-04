@@ -28,8 +28,6 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     env:
-      AVF_MPT_HOME: ${{ runner.temp }}/moneyprinterturbo
-      AVF_CLIPFORGE_HOME: ${{ runner.temp }}/clipforge
       INPUT_MANIFEST: ${{ inputs.manifest }}
       HF_HUB_DISABLE_TELEMETRY: '1'
     steps:
@@ -46,6 +44,8 @@ jobs:
           sudo apt-get install -y ffmpeg espeak-ng libgl1 libglib2.0-0t64
           ffmpeg -version
           ffprobe -version
+          echo "AVF_MPT_HOME=$RUNNER_TEMP/moneyprinterturbo" >> "$GITHUB_ENV"
+          echo "AVF_CLIPFORGE_HOME=$RUNNER_TEMP/clipforge" >> "$GITHUB_ENV"
       - name: Install both engines in separate environments
         run: |
           bash tools/install_moneyprinterturbo.sh
