@@ -1,0 +1,91 @@
+"""Run inside ClipForge's environment. Export drafts from a local video."""
+import argparse
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("video", type=Path)
+    parser.add_argument("--engine", type=Path, required=True)
+    parser.add_argument("--out", type=Path, required=True)
+    args = parser.parse_args()
+    video = args.video.resolve(strict=True)
+    engine = args.engine.resolve(strict=True)
+    out = args.out.resolve()
+    out.mkdir(parents=True, exist_ok=False)
+
+    sys.path.insert(0, str(engine))
+    from config import load_config
+    from pipeline import run_job
+
+    cfg = load_config(engine / "config.yaml")
+    cfg["llm"]["provider"] = "mock"
+    cfg["viral_v2"].update(enabled=False, allow_upload=False)
+    cfg["upload"].update(auto_enabled=False, require_approval=True)
+    cfg["render"].update(compute="cpu", use_nvenc="never", parallel_workers=1)
+    cfg["whisper"]["model_override"] = "small"
+    cfg["clips"].update(min_seconds=30, max_seconds=60, target_count=6)
+    cfg["captions"]["preset"] = "clean-minimal"
+    cfg["reframe"]["output"].update(width=1080, height=1920)
+    cfg["style"]["enabled"] = False
+    cfg["classify"]["enabled"] = False
+
+    job = run_job(str(video), cfg, provider="mock", job_dir=out / "work",
+                  target_count=6, full_transcribe=True, style_refine=False,
+                  aspect="9:16", subs_mode="ignore")
+    clips = [clip for clip in job["clips"] if clip.get("kept")]
+    if len(clips) != 6:
+        raise RuntimeError(f"ClipForge selected {len(clips)} clips, expected six")
+
+    # ClipForge allows short shared context between distinct excerpts.
+    from itertools import combinations
+    for first, second in combinations(clips, 2):
+        overlap = min(first["end"], second["end"]) - max(first["start"], second["start"])
+        shorter = min(first["end"] - first["start"], second["end"] - second["start"])
+        if shorter <= 0 or overlap / shorter >= 0.40:
+            raise RuntimeError("ClipForge returned near-duplicate excerpts")
+
+    records = []
+    for clip in clips:
+        path = Path(clip["path"])
+        probe = json.loads(subprocess.check_output(
+            ["ffprobe", "-v", "error", "-show_format", "-show_streams", "-of", "json", str(path)],
+            text=True,
+        ))
+        duration = float(probe["format"]["duration"])
+        video_stream = next(stream for stream in probe["streams"] if stream["codec_type"] == "video")
+        has_audio = any(stream["codec_type"] == "audio" for stream in probe["streams"])
+        if (video_stream["width"], video_stream["height"]) != (1080, 1920) or not has_audio:
+            raise RuntimeError(f"Invalid vertical audio/video format: {path}")
+        if not 30 <= duration <= 60:
+            raise RuntimeError(f"Clip duration outside 30–60 seconds: {duration:.3f}s")
+        srt = Path(clip["srt"])
+        if "-->" not in srt.read_text(encoding="utf-8"):
+            raise RuntimeError(f"No timed captions: {srt}")
+
+        name = f"clip_{clip['index']:02d}"
+        records.append({
+            "video": name + ".mp4",
+            "captions": name + ".srt",
+            "duration": duration,
+            "source_start": clip["start"],
+            "source_end": clip["end"],
+            "platforms": ["youtube_shorts", "tiktok", "instagram_reels", "facebook_reels"],
+            "review_status": "pending",
+            "social": clip["metadata"],
+        })
+    bundle = out / "drafts"
+    bundle.mkdir()
+    for clip, record in zip(clips, records):
+        shutil.copyfile(clip["path"], bundle / record["video"])
+        shutil.copyfile(clip["srt"], bundle / record["captions"])
+    (bundle / "clips.json").write_text(json.dumps(records, indent=2, ensure_ascii=False) + "\n",
+                                       encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()
