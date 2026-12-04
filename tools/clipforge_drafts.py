@@ -3,9 +3,49 @@ import argparse
 import json
 from itertools import combinations
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
+
+
+SRT_TIMESTAMP = r"\d\d:\d\d:\d\d,\d{3}"
+
+
+def srt_seconds(stamp):
+    hours, minutes, seconds = stamp.replace(",", ".").split(":")
+    return int(hours) * 3600 + int(minutes) * 60 + float(seconds)
+
+
+def format_srt_timestamp(seconds):
+    minutes, milliseconds = divmod(round(max(seconds, 0) * 1000), 60000)
+    hours, minutes = divmod(minutes, 60)
+    seconds, milliseconds = divmod(milliseconds, 1000)
+    return f"{hours:02}:{minutes:02}:{seconds:02},{milliseconds:03}"
+
+
+def bound_srt(path, duration):
+    """ClipForge holds the last caption for 0.6s. Cap SRT cues at the video end."""
+    entries = []
+    limit = int(duration * 1000) / 1000
+    for block in re.split(r"\n[ \t]*\n", path.read_text(encoding="utf-8").strip()):
+        lines = block.splitlines()
+        if len(lines) < 3:
+            raise RuntimeError(f"Malformed SRT cue in {path}")
+        match = re.fullmatch(f"({SRT_TIMESTAMP}) --> ({SRT_TIMESTAMP})", lines[1])
+        if match is None:
+            raise RuntimeError(f"Malformed SRT timestamp in {path}: {lines[1]}")
+        start, end = map(srt_seconds, match.groups())
+        end = min(end, limit)
+        if start < end:
+            entries.append("\n".join([
+                str(len(entries) + 1),
+                f"{format_srt_timestamp(start)} --> {format_srt_timestamp(end)}",
+                *lines[2:],
+            ]))
+    if not entries:
+        raise RuntimeError(f"No timed captions after clipping: {path}")
+    path.write_text("\n\n".join(entries) + "\n", encoding="utf-8")
 
 
 def main():
@@ -54,12 +94,6 @@ def main():
             if end - start >= 0.002:
                 bounded.append({**word, "start": start, "end": end})
         return caption_clip(video_path, bounded, *args, **kwargs)
-
-    def format_srt_timestamp(seconds):
-        minutes, milliseconds = divmod(round(max(seconds, 0) * 1000), 60000)
-        hours, minutes = divmod(minutes, 60)
-        seconds, milliseconds = divmod(milliseconds, 1000)
-        return f"{hours:02}:{minutes:02}:{seconds:02},{milliseconds:03}"
 
     captions.caption_clip = caption_with_bounded_words
     captions._srt_ts = format_srt_timestamp
@@ -125,7 +159,9 @@ def main():
     bundle.mkdir()
     for clip, record in zip(clips, records):
         shutil.copyfile(clip["path"], bundle / record["video"])
-        shutil.copyfile(clip["srt"], bundle / record["captions"])
+        caption_file = bundle / record["captions"]
+        shutil.copyfile(clip["srt"], caption_file)
+        bound_srt(caption_file, record["duration"])
     (bundle / "clips.json").write_text(json.dumps(records, indent=2, ensure_ascii=False) + "\n",
                                        encoding="utf-8")
 

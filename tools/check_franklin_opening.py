@@ -7,6 +7,8 @@ import sys
 
 import numpy as np
 
+from tools.clipforge_drafts import SRT_TIMESTAMP, bound_srt, srt_seconds
+
 RATE = 8000
 
 
@@ -44,10 +46,6 @@ def compare_audio(original, rendered, start_seconds, label):
     return results
 
 
-def time_seconds(stamp):
-    hours, minutes, seconds = stamp.replace(",", ".").split(":")
-    return int(hours) * 3600 + int(minutes) * 60 + float(seconds)
-
 
 def main(root):
     opening = root / "franklin-opening-1080p.mp4"
@@ -63,12 +61,14 @@ def main(root):
         "vertical_vs_opening": compare_audio(horizontal, vertical, clip["source_start"], "clip"),
     }
 
-    text = (draft / clip["captions"]).read_text(encoding="utf-8")
-    stamp = r"(\d\d:\d\d:\d\d,\d{3})"
-    intervals = [(time_seconds(first), time_seconds(second))
+    caption_file = draft / clip["captions"]
+    bound_srt(caption_file, clip["duration"])
+    text = caption_file.read_text(encoding="utf-8")
+    stamp = f"({SRT_TIMESTAMP})"
+    intervals = [(srt_seconds(first), srt_seconds(second))
                  for first, second in re.findall(stamp + r" --> " + stamp, text)]
     bad = [(start, end) for start, end in intervals
-           if not 0 <= start < end <= clip["duration"] + 0.10]
+           if not 0 <= start < end <= clip["duration"]]
     if not intervals or bad or len(intervals) != text.count("-->"):
         raise RuntimeError(f"Invalid SRT cues for {clip['duration']:.3f}s: {bad}; "
                            f"{len(intervals)} parsed of {text.count('-->')}")
