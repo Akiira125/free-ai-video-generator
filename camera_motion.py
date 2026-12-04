@@ -17,6 +17,7 @@ def camera_filter(index, frames, width=1920, height=1080, fps=30, *, travel=0.16
                f"x2='{left}':y2='{top}+H*({zoom})':"
                f"x3='{left}+W*({zoom})':y3='{top}+H*({zoom})'")
     return (f"scale={width}:{height}:force_original_aspect_ratio=increase:flags=lanczos,"
-            f"crop={width}:{height},setsar=1,format=yuv444p,fps={fps},"
-            f"tpad=stop_mode=clone:stop={frames-1},"
+            f"crop={width}:{height},setsar=1,format=yuv444p,"
+            f"tpad=stop_mode=clone:stop={frames+1},settb=expr=1/{fps},setpts=N,"
+            f"fps={fps},trim=end_frame={frames},"
             f"perspective={corners}:sense=destination:eval=frame:interpolation=cubic")
