@@ -48,7 +48,7 @@ Erebus and Terror crossed toward Baffin Bay. There, whalers met the ships in the
 
 The first place at which those traces become tangible is Beechey Island. The expedition wintered there in eighteen forty-five to forty-six. Years later, searchers found three graves. These were the graves of John Torrington, John Hartnell and William Braine. They carry names and dates, evidence of deaths during a season that the expedition had planned to endure. Their discovery answered one question. The ships had reached this part of the archipelago. It also left a harder question. Where had the other men gone when the ships sailed on?
 
-[Source for technical preparations and early voyage](https://www.canada.ca/en/news/archive/2014/10/history-1845-franklin-expedition-his-lost-ships-her-majesty-s-ship-erebus-his-majesty-s-ship-terror-lost-expedition.html) · [Parks Canada expedition chronology](https://parks.canada.ca/lhn-nhs/nu/epaveswrecks/culture/histoire-history/expedition)
+[Source for technical preparations and early voyage](https://www.canada.ca/en/news/archive/2014/10/history-1845-franklin-expedition-his-lost-ships-her-majesty-ship-erebus-her-majesty-ship-terror.html) · [Parks Canada expedition chronology](https://parks.canada.ca/lhn-nhs/nu/epaveswrecks/culture/histoire-history/expedition) · [Grave markers, Royal Museums Greenwich](https://www.rmg.co.uk/collections/objects/rmgc-object-1129395)
 
 ## Media and release drafts
 
