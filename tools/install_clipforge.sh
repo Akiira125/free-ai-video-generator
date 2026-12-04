@@ -13,6 +13,25 @@ if [ ! -d "$DEST/.git" ]; then
 fi
 git -C "$DEST" checkout --detach "$PIN"
 "$PYTHON" -m venv "$DEST/.venv"
-"$DEST/.venv/bin/python" -m pip install -r "$DEST/requirements.txt"
+# Keep ClipForge's source pinned. The upstream 0.10.14 wheel is unavailable
+# on the Ubuntu runner. 0.10.21 retains the legacy solutions face detector.
+"$DEST/.venv/bin/python" - "$DEST" <<'PYTHON'
+from pathlib import Path
+import sys
+
+root = Path(sys.argv[1])
+replacements = {
+    "mediapipe": "mediapipe==0.10.21",
+    "numpy": "numpy==1.26.4",
+    "opencv-contrib-python": "opencv-contrib-python==4.11.0.86",
+    "opencv-python": "",
+    "opencv-python-headless": "",
+}
+lines = (root / "requirements.txt").read_text(encoding="utf-8").splitlines()
+resolved = [replacements.get(line.split("==", 1)[0], line) for line in lines]
+(root / ".venv" / "avf-requirements.txt").write_text("\n".join(resolved) + "\n", encoding="utf-8")
+PYTHON
+"$DEST/.venv/bin/python" -m pip install -r "$DEST/.venv/avf-requirements.txt"
+"$DEST/.venv/bin/python" -c 'import mediapipe as mp; assert mp.solutions.face_detection.FaceDetection'
 "$DEST/.venv/bin/python" -m pip check
 "$DEST/.venv/bin/python" "$DEST/pipeline.py" --help

@@ -12,14 +12,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("manifest", type=Path)
     parser.add_argument("--mpt-home", type=Path, required=True)
-    parser.add_argument("--clipforge-home", type=Path, required=True)
+    parser.add_argument("--clipforge-home", type=Path)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--smoke", action="store_true", help="Allow a short technical fixture")
     args = parser.parse_args()
 
     manifest = args.manifest.resolve(strict=True)
     engine = args.mpt_home.resolve(strict=True)
-    clipforge = args.clipforge_home.resolve(strict=True)
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=False)
     scratch = out / "project"
@@ -44,6 +43,9 @@ def main():
     }, indent=2) + "\n", encoding="utf-8")
     print(f"Rendered and probed {final}: {duration:.2f} seconds", flush=True)
 
+    if args.clipforge_home is None:
+        return
+    clipforge = args.clipforge_home.resolve(strict=True)
     subprocess.run([
         str(clipforge / ".venv" / venv_python),
         str(Path(__file__).with_name("clipforge_drafts.py").resolve()),

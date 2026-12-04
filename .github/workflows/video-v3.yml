@@ -6,6 +6,8 @@ on:
     paths:
       - '.github/workflows/video-v3.yml'
       - 'tools/*video*.py'
+      - 'kokoro_narration.py'
+      - 'projects/history_mystery/**'
       - 'tools/clipforge_drafts.py'
       - 'tools/install_clipforge.sh'
       - 'tools/install_moneyprinterturbo.sh'
@@ -41,18 +43,19 @@ jobs:
       - name: Install system dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg espeak-ng libgl1 libglib2.0-0t64
+          sudo apt-get install -y ffmpeg espeak-ng libsndfile1 libgl1 libglib2.0-0t64
           ffmpeg -version
           ffprobe -version
           echo "AVF_MPT_HOME=$RUNNER_TEMP/moneyprinterturbo" >> "$GITHUB_ENV"
           echo "AVF_CLIPFORGE_HOME=$RUNNER_TEMP/clipforge" >> "$GITHUB_ENV"
-      - name: Install both engines in separate environments
-        run: |
-          bash tools/install_moneyprinterturbo.sh
-          bash tools/install_clipforge.sh
-      - name: Render project and extract six draft clips
+      - name: Install MoneyPrinterTurbo
+        run: bash tools/install_moneyprinterturbo.sh
+      - name: Render project and measure its runtime
         run: |
           RENDER_ARGS=()
+          if [ -z "$INPUT_MANIFEST" ] && [ -f projects/history_mystery/manifest.json ]; then
+            INPUT_MANIFEST=projects/history_mystery/manifest.json
+          fi
           if [ -z "$INPUT_MANIFEST" ]; then
             python tools/make_video_smoke_fixture.py "$RUNNER_TEMP/media"
             MANIFEST="$RUNNER_TEMP/media/manifest.json"
