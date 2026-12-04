@@ -8,6 +8,12 @@ The development branch contains the Video Factory V3 GitHub Actions workflow for
 
 A development push affecting the pipeline runs the synthetic lighthouse fixture unless a production manifest is present at `projects/history_mystery/manifest.json`. The fixture uses synthetic speech and is for engineering checks. The production path accepts the upstream [local video project manifest](https://github.com/harry0703/MoneyPrinterTurbo/blob/v1.3.11/docs/video-projects.md). List scenes in chapter order and place footage and optional sound files beside the manifest. Each narrated scene can supply `audio` or leave that field absent to synthesize its `narration` with the English Kokoro `af_heart` voice on CPU. Supply only licensed production assets. GitHub Actions retains the review artifact for seven days.
 
+## Verified technical run
+
+[GitHub Actions run 47337991580](https://github.com/Akiira125/free-ai-video-generator/actions/runs/47337991580) passed on Ubuntu. FFprobe measured the MoneyPrinterTurbo fixture at 337.78 seconds. ClipForge used Faster Whisper on CPU and generated six 1080 × 1920 MP4s spanning 30.267 to 37.000 seconds, with audio, burned captions, SRT files and draft social metadata.
+
+The fixture uses synthetic speech and static test footage. It exercises the renderer and clip pipeline. It leaves Kokoro playback quality, adaptive framing on archival footage, narrative relevance and full documentary runtime for a production run.
+
 ## Commercial acceptance
 
 The prepared-media workflow starts after research, scripting and sourcing. A launch candidate also needs a source ledger, footage that supports the narration, long-form captions, a thumbnail, title and description, a rights review and an editorial review of the short excerpts in context. Play back the complete film to verify duration, intelligibility, pacing, visuals, music and caption sync. Reviewers approve publication on the intended account before any YouTube upload.
