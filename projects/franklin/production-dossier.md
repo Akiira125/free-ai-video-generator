@@ -50,6 +50,34 @@ The first place at which those traces become tangible is Beechey Island. The exp
 
 [Source for technical preparations and early voyage](https://www.canada.ca/en/news/archive/2014/10/history-1845-franklin-expedition-his-lost-ships-her-majesty-ship-erebus-her-majesty-ship-terror.html) · [Parks Canada expedition chronology](https://parks.canada.ca/lhn-nhs/nu/epaveswrecks/culture/histoire-history/expedition) · [Grave markers, Royal Museums Greenwich](https://www.rmg.co.uk/collections/objects/rmgc-object-1129395)
 
+### The ice closes
+
+After Beechey Island, a route can be reconstructed from the note itself. It says that the expedition went up Wellington Channel and came back along the west side of Cornwallis Island. One detail on the printed form gives a year inconsistent with what is known of the voyage. The graves at Beechey belong to the first winter, eighteen forty-five to forty-six. That is why the map distinguishes a point where we can place the expedition from a line built by interpreting surviving reports.
+
+The ships eventually lay northwest of King William Island. By September eighteen forty-six they were held in the ice. When the first part of the note was written in May of the following year, it was nearly the start of another summer. The report recorded the positions and described a party that had gone out from the ships. It used the words that opened our film, “all well.” Those words tell us what the officers recorded in May. They leave the previous winter largely unwritten, and they tell us little about the following months.
+
+There is a temptation to imagine that one day the ice suddenly rose around the two ships and sealed their fate. The evidence gives us a location and a month when they became beset. What matters for the people aboard is that they remained there through the seasons recorded on the note. Supplies are easier to think about in years before a voyage begins. At sea it is the days that matter, as people carry out the work of maintaining two ships and wait for an opening large enough to use.
+
+### The message in the margin
+
+Look for the change in handwriting around the edge of the sheet. The April eighteen forty-eight entry tells us that the men had decided to abandon the ships. Franklin had died the previous June. Crozier, who commanded Terror, and Fitzjames, who served on Erebus, signed the record. By the time it was deposited, the survivors had come ashore from the ships. The officers put the survivors' number at one hundred and five.
+
+Where did they mean to go? The line near the end points toward Back's Great Fish River. Mark that on the map in dashes. The line represents where the officers intended to head. Their subsequent movements have to be worked out from other evidence. Years later, searchers found abandoned objects and human remains, including important finds farther south. Each site gives a point from which to reason. It takes more than the paper alone to connect those points.
+
+For decades, retellings have begun with the sheet because it contains names, dates, and a stated destination. But stopping there would give the people who wrote the official report the only voice in the story. Other people had been living, travelling and hunting in these places long before the ships arrived. Some saw traces of the expedition and some passed on evidence of encounters. The next chapter follows those accounts and how the first searchers came to hear them.
+
+[Chronology and route](https://parks.canada.ca/lhn-nhs/nu/epaveswrecks/culture/histoire-history/expedition) · [Searching for Franklin](https://parks.canada.ca/lhn-nhs/nu/epaveswrecks/culture/histoire-history/suivant-next) · [Victory Point Record](https://commons.wikimedia.org/wiki/File:Franklinexpeditionnote.jpg)
+
+### The testimony that survived
+
+In eighteen fifty-four, the Scottish explorer John Rae met Inuit who had heard about the men travelling south. The account travelled to Rae through people who could tell him what had been reported in the Pelly Bay region. One of the people Parks Canada names in that history is Mar-ko. The information Rae gathered changed the story reaching Britain. It pointed toward what had happened on the mainland side of the Arctic, beyond the words in a note the British searchers had yet to find.
+
+As the searches continued, other accounts placed a ship well south of the spot where the crews had become trapped. One important account was associated with Inukpujijuq. Its details about the waters around Ugjulik would still matter when modern searches took place. There is a useful distinction here. A place name, a description of a vessel, and directions from a coastline carry different kinds of evidence. A search that takes those details seriously can build an area to look at without reducing the story to a single pin on a map.
+
+In Gjoa Haven, the historian Louie Kamookak spent years building connections among inherited accounts, places in the landscape, and records made by the expeditions. Modern survey teams used instruments that could see shapes on the seabed. They still had to decide which parts of an immense area were worth looking at. The oral histories helped answer that question. In the following sequences, follow the evidence from the place names and accounts to the modern search areas. Keep the people who preserved those accounts visible in the story.
+
+[Parks Canada, people in the Franklin story](https://www.parcs.canada.ca/lhn-nhs/nu/epaveswrecks/culture/histoire-history/qui-who) · [Inuit traditional knowledge](https://parks.canada.ca/lhn-nhs/nu/epaveswrecks/culture/inuit/qaujimajatuqangit) · [Royal Museums Greenwich](https://www.rmg.co.uk/stories/maritime-history/how-inuit-oral-history-helped-locate-erebus-terror)
+
 ## Media and release drafts
 
 - Opening media is listed scene by scene in the JSON file with source links. For later sequences, [McClintock's 1859 account and plates](https://commons.wikimedia.org/wiki/File:The_voyage_of_the_%27Fox%27_in_the_Arctic_seas_-_a_narrative_of_the_discovery_of_the_fate_of_Sir_John_Franklin_and_his_companions_(IA_voyageoffoxinarc00mcliiala).pdf) provide starting images, including the separately catalogued [engraving of the Fox near Buchan Island](https://commons.wikimedia.org/wiki/File:McClintock02.jpg). Identify the Fox as a search vessel in captions.
