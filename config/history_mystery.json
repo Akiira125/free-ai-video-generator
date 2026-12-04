@@ -40,7 +40,7 @@
   "archive_acotar": true,
   "clipper": {
     "enabled": true,
-    "status": "candidate_selection_not_integrated",
+    "status": "installer_committed_execution_pending",
     "target_clips": 6,
     "duration_seconds": {
       "min": 30,
@@ -61,6 +61,10 @@
       "https://github.com/StormFlyer/ai-youtube-shorts-generator",
       "https://github.com/JASMEHRR/clipforge"
     ],
-    "paid_api_budget_eur": 0
+    "paid_api_budget_eur": 0,
+    "selected": "ClipForge",
+    "upstream": "https://github.com/JASMEHRR/clipforge",
+    "revision": "78420b5cf6e6d8aed9b06bd44b58f397b029a733",
+    "installer": "tools/install_clipforge.sh"
   }
 }
