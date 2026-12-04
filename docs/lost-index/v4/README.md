@@ -2,6 +2,8 @@
 
 ## État de reprise
 
+[Point de reprise et décision d'ouverture](REPRISE_V4.md) · [MP4 et comparaison V1–V2](FRANKLIN_V2_COMPARAISON.md)
+
 - Franklin V1 est la référence technique. Le [master et ses six clips](https://github.com/Akiira125/free-ai-video-generator/actions/runs/47354932968#artifacts) restent archivés. Le retour qualitatif situe la perte d'intérêt autour de 30 secondes. Aucune mesure de rétention YouTube n'est disponible.
 - La prochaine décision éditoriale porte sur les trois ouvertures V2 en anglais. Le documentaire complet et les nouveaux clips dépendent du choix de l'ouverture. Garder la validation finale de publication séparée.
 - Moteur existant conservé. Kokoro af_heart à 0,95, MoneyPrinterTurbo, FFmpeg et ClipForge. Branche de travail `feature/ai-video-factory-v2`.
