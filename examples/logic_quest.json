@@ -1,0 +1,12 @@
+{
+  "format": "logic_quest",
+  "title": "LOGIC QUEST",
+  "hook": "A 10-second logic challenge!",
+  "question": "A + B = 9. A - B = 3. What is A?",
+  "answer": "A = 6, B = 3",
+  "cta": "Want another mission? Follow for more puzzles.",
+  "brand": "Logic Quest Studio",
+  "rights_confirmed": true,
+  "source": "original demonstration puzzle",
+  "durations": {"hook": 1, "question": 2, "reveal": 1, "cta": 1}
+}

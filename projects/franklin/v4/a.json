@@ -1,0 +1,108 @@
+{
+  "title": "Franklin — The message in the margin",
+  "variant": "A",
+  "editorial_direction": "Mystery and discovery",
+  "voice": "af_heart",
+  "scenes": [
+    {
+      "id": "note",
+      "narration": "The most important part of this document is its margin. In the middle, the expedition reports that all is well. Around those words, the same expedition records twenty-four deaths.",
+      "label": "Victory Point Record • 1847–48",
+      "image": "https://upload.wikimedia.org/wikipedia/commons/9/94/Franklinexpeditionnote.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Franklinexpeditionnote.jpg",
+      "rights": "Public domain per source page; archival image, composed/cropped for video",
+      "fact_sources": [
+        "https://canadianmysteries.ca/sites/franklin/archive/text/FranklinVictoryPoint_en.htm"
+      ],
+      "cue": "silence"
+    },
+    {
+      "id": "death",
+      "narration": "Both entries are official. Both bear signatures. One is dated May, eighteen forty-seven. The other is dated the next April. By then, John Franklin was dead and the officers had scarcely any room to write.",
+      "label": "Victory Point Record • April 1848",
+      "image": "https://upload.wikimedia.org/wikipedia/commons/9/94/Franklinexpeditionnote.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Franklinexpeditionnote.jpg",
+      "rights": "Public domain per source page; archival image, composed/cropped for video",
+      "fact_sources": [
+        "https://canadianmysteries.ca/sites/franklin/archive/text/FranklinVictoryPoint_en.htm"
+      ],
+      "cue": "discovery",
+      "detail": true
+    },
+    {
+      "id": "leave",
+      "narration": "One hundred and five men were still alive when they left Erebus and Terror. Three days after they abandoned the ships, their officers dated the new entry. They wrote where they hoped to go next.",
+      "label": "The Illustrated London News • 1845",
+      "image": "https://upload.wikimedia.org/wikipedia/commons/0/08/HMS_Erebus_and_Terror_-_ILN_1845.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:HMS_Erebus_and_Terror_-_ILN_1845.jpg",
+      "rights": "Public domain per source page; archival image, composed/cropped for video",
+      "fact_sources": [
+        "https://canadianmysteries.ca/sites/franklin/archive/text/FranklinVictoryPoint_en.htm"
+      ],
+      "cue": "tension"
+    },
+    {
+      "id": "destination",
+      "narration": "Their destination was the river now called the Back River. That's a statement of intent. It tells us what the men planned, and where a later search could begin. It doesn't tell us who reached it.",
+      "label": "Lost Index • Evidence graphic",
+      "image": null,
+      "source": null,
+      "rights": "Original Lost Index graphic",
+      "diagram": [
+        "22 April 1848 · Ships abandoned",
+        "25 April · Note dated",
+        "26 April · Departure planned"
+      ],
+      "chapter": "What survives",
+      "highlight": 2,
+      "fact_sources": [
+        "https://canadianmysteries.ca/sites/franklin/archive/text/FranklinVictoryPoint_en.htm"
+      ],
+      "cue": "reflection"
+    },
+    {
+      "id": "search",
+      "narration": "Searchers did eventually recover the record. Inuit accounts offered other leads, beyond the paper's last line. Generations later, Inuit knowledge helped modern teams locate the ships themselves.",
+      "label": "John Brown • Search map, 1860",
+      "image": "https://upload.wikimedia.org/wikipedia/commons/a/ad/%281860%29_Map_of_the_probable_routes_taken_by_HMS_Erebus_and_HMS_Terror_during_Franklin%27s_lost_expedition_%26_results_of_McClintock%27s_Arctic_Expedition.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:(1860)_Map_of_the_probable_routes_taken_by_HMS_Erebus_and_HMS_Terror_during_Franklin's_lost_expedition_%26_results_of_McClintock's_Arctic_Expedition.jpg",
+      "rights": "Public domain per source page; archival image, composed/cropped for video",
+      "fact_sources": [
+        "https://www.canada.ca/en/parks-canada/news/2017/09/the_wrecks_of_hmserebusandhmsterror.html"
+      ],
+      "cue": "discovery"
+    },
+    {
+      "id": "question",
+      "narration": "So here is the trail we'll follow. Two reports on one piece of paper. Two wrecks in different places. And a group of men whose own account stops just as their hardest journey begins.",
+      "label": "Lost Index • Evidence graphic",
+      "image": null,
+      "source": null,
+      "rights": "Original Lost Index graphic",
+      "diagram": [
+        "The paper · A plan",
+        "The wrecks · Two locations",
+        "The men · An unfinished account"
+      ],
+      "chapter": "What survives",
+      "highlight": 2,
+      "fact_sources": [
+        "https://canadianmysteries.ca/sites/franklin/archive/text/FranklinVictoryPoint_en.htm",
+        "https://www.canada.ca/en/parks-canada/news/2017/09/the_wrecks_of_hmserebusandhmsterror.html"
+      ],
+      "cue": "reflection"
+    }
+  ],
+  "chapters": [
+    {
+      "first_scene": "note",
+      "title": "The message in the margin"
+    }
+  ],
+  "facts": [
+    "https://canadianmysteries.ca/sites/franklin/archive/text/FranklinVictoryPoint_en.htm",
+    "https://parks.canada.ca/lhn-nhs/nu/epaveswrecks/culture/histoire-history/expedition",
+    "https://parks.canada.ca/lhn-nhs/nu/epaveswrecks/culture/histoire-history/suivant-next",
+    "https://www.canada.ca/en/parks-canada/news/2017/09/the_wrecks_of_hmserebusandhmsterror.html"
+  ]
+}

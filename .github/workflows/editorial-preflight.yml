@@ -1,0 +1,30 @@
+name: Editorial preflight tests
+on:
+  push:
+    branches: [feature/ai-video-factory-v2]
+    paths:
+      - '.github/workflows/editorial-preflight.yml'
+      - 'tools/editorial_preflight.py'
+      - 'tools/competitive_summary.py'
+      - 'tools/clipforge_drafts.py'
+      - 'tools/youtube_public_snapshot.py'
+      - 'tests/test_editorial_preflight.py'
+      - 'tools/editorial_sound.py'
+      - 'tests/test_editorial_sound.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m unittest discover -s tests -p test_editorial_preflight.py
+      - run: python -m pip install numpy soundfile
+      - run: python -m unittest discover -s tests -p test_editorial_sound.py -v

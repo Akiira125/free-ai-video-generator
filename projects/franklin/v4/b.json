@@ -1,0 +1,103 @@
+{
+  "title": "Franklin — Three days off the ships",
+  "variant": "B",
+  "editorial_direction": "Immersive narrative",
+  "voice": "af_heart",
+  "scenes": [
+    {
+      "id": "leave",
+      "narration": "King William Island. April, eighteen forty-eight. The men of Erebus and Terror have left both ships. The officers' note gives a head count. One hundred and five.",
+      "label": "The Illustrated London News • 1845",
+      "image": "https://upload.wikimedia.org/wikipedia/commons/0/08/HMS_Erebus_and_Terror_-_ILN_1845.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:HMS_Erebus_and_Terror_-_ILN_1845.jpg",
+      "rights": "Public domain per source page; archival image, composed/cropped for video",
+      "fact_sources": [
+        "https://canadianmysteries.ca/sites/franklin/archive/text/FranklinVictoryPoint_en.htm"
+      ],
+      "cue": "silence"
+    },
+    {
+      "id": "ice",
+      "narration": "Behind them are ships that have been held in the ice since September, eighteen forty-six. Ahead is a route south. Their officers date the record three days after the ships were abandoned.",
+      "label": "Lost Index • Evidence graphic",
+      "image": null,
+      "source": null,
+      "rights": "Original Lost Index graphic",
+      "diagram": [
+        "September 1846 · Ships beset",
+        "April 1848 · Ships abandoned",
+        "King William Island · Record updated"
+      ],
+      "chapter": "The last known movements",
+      "highlight": 2,
+      "fact_sources": [
+        "https://canadianmysteries.ca/sites/franklin/archive/text/FranklinVictoryPoint_en.htm"
+      ],
+      "cue": "exploration"
+    },
+    {
+      "id": "command",
+      "narration": "The man who sailed from England in command is gone. John Franklin died the previous June. Captain Francis Crozier now commands the survivors. The note gives no cause for Franklin's death.",
+      "label": "Sir John Franklin • Daguerreotype, 1845",
+      "image": "https://upload.wikimedia.org/wikipedia/commons/e/ef/Daguerreotypes_of_the_officers_of_the_Franklin_expedition%2C_1845_-_06.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Daguerreotypes_of_the_officers_of_the_Franklin_expedition%2C_1845_-_06.jpg",
+      "rights": "Public domain per source page; archival image, composed/cropped for video",
+      "fact_sources": [
+        "https://canadianmysteries.ca/sites/franklin/archive/text/FranklinVictoryPoint_en.htm"
+      ],
+      "cue": "reflection"
+    },
+    {
+      "id": "order",
+      "narration": "One short sentence sets out what comes next. They intend to start for the Back River the following day. It gives the expedition a destination, which is much more than the families waiting at home had.",
+      "label": "Victory Point Record • April 1848",
+      "image": "https://upload.wikimedia.org/wikipedia/commons/9/94/Franklinexpeditionnote.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Franklinexpeditionnote.jpg",
+      "rights": "Public domain per source page; archival image, composed/cropped for video",
+      "fact_sources": [
+        "https://canadianmysteries.ca/sites/franklin/archive/text/FranklinVictoryPoint_en.htm",
+        "https://parks.canada.ca/lhn-nhs/nu/epaveswrecks/culture/histoire-history/suivant-next"
+      ],
+      "cue": "tension",
+      "detail": true
+    },
+    {
+      "id": "contrast",
+      "narration": "When searchers reached the expedition's first winter camp at Beechey Island, they found three graves. That was a place the ships had left behind long before the survivors gathered at King William Island.",
+      "label": "Elisha Kent Kane at Beechey Island • Historical illustration",
+      "image": "https://upload.wikimedia.org/wikipedia/commons/f/fb/Elisha_Kane_on_Beechey_Island.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Elisha_Kane_on_Beechey_Island.jpg",
+      "rights": "Public domain per source page; archival image, composed/cropped for video",
+      "fact_sources": [
+        "https://parks.canada.ca/lhn-nhs/nu/epaveswrecks/culture/histoire-history/expedition",
+        "https://parks.canada.ca/lhn-nhs/nu/epaveswrecks/culture/histoire-history/suivant-next"
+      ],
+      "cue": "discovery"
+    },
+    {
+      "id": "forward",
+      "narration": "The last written plan survives. The choices that led to it are harder to see. We'll follow the expedition from its first winter to the evidence left on the route south, one place at a time.",
+      "label": "John Brown • Search map, 1860",
+      "image": "https://upload.wikimedia.org/wikipedia/commons/a/ad/%281860%29_Map_of_the_probable_routes_taken_by_HMS_Erebus_and_HMS_Terror_during_Franklin%27s_lost_expedition_%26_results_of_McClintock%27s_Arctic_Expedition.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:(1860)_Map_of_the_probable_routes_taken_by_HMS_Erebus_and_HMS_Terror_during_Franklin's_lost_expedition_%26_results_of_McClintock's_Arctic_Expedition.jpg",
+      "rights": "Public domain per source page; archival image, composed/cropped for video",
+      "fact_sources": [
+        "https://canadianmysteries.ca/sites/franklin/archive/text/FranklinVictoryPoint_en.htm",
+        "https://parks.canada.ca/lhn-nhs/nu/epaveswrecks/culture/histoire-history/expedition"
+      ],
+      "cue": "reflection"
+    }
+  ],
+  "chapters": [
+    {
+      "first_scene": "leave",
+      "title": "Three days off the ships"
+    }
+  ],
+  "facts": [
+    "https://canadianmysteries.ca/sites/franklin/archive/text/FranklinVictoryPoint_en.htm",
+    "https://parks.canada.ca/lhn-nhs/nu/epaveswrecks/culture/histoire-history/expedition",
+    "https://parks.canada.ca/lhn-nhs/nu/epaveswrecks/culture/histoire-history/suivant-next",
+    "https://www.canada.ca/en/parks-canada/news/2017/09/the_wrecks_of_hmserebusandhmsterror.html"
+  ]
+}

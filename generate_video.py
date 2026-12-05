@@ -478,23 +478,21 @@ def main():
                     marks.extend([(w, chunk["offset"] / 10000000) for w in words(chunk["text"])])
         return marks
     if voice.startswith("kokoro:"):
-        from kokoro import KPipeline
         import numpy as np
         import soundfile as sf
-        pipeline = KPipeline(lang_code="a", repo_id="hexgrad/Kokoro-82M")
+        from kokoro_narration import SAMPLE_RATE, KokoroNarrator
+
+        narrator = KokoroNarrator(voice.split(":", 1)[1])
         chunks = []
         cuts = [0.0]
         samples = 0
         for scene in scenes:
-            audio = [np.asarray(a) for _, _, a in pipeline(scene["narration"], voice=voice.split(":",1)[1], speed=0.95) if a is not None]
-            if not audio:
-                raise RuntimeError("Kokoro returned no audio")
-            segment = np.concatenate(audio)
+            segment = narrator.synthesize(scene["narration"])
             chunks.append(segment)
             samples += len(segment)
-            cuts.append(samples / 24000)
+            cuts.append(samples / SAMPLE_RATE)
         audio_mp3 = workdir / "narration.wav"
-        sf.write(audio_mp3, np.concatenate(chunks), 24000)
+        sf.write(audio_mp3, np.concatenate(chunks), SAMPLE_RATE)
         total = cuts[-1]
     else:
         marks = asyncio.run(narrate())

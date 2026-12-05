@@ -1,0 +1,70 @@
+name: Video Factory V3
+
+on:
+  workflow_dispatch:
+    inputs:
+      manifest:
+        description: Prepared project and media under projects/. Run only after voice approval.
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: avf-v3-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  render-and-clip:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      INPUT_MANIFEST: ${{ inputs.manifest }}
+      HF_HUB_DISABLE_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: astral-sh/setup-uv@v6
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg libsndfile1 libgl1 libglib2.0-0t64
+          ffmpeg -version
+          ffprobe -version
+          echo "AVF_MPT_HOME=$RUNNER_TEMP/moneyprinterturbo" >> "$GITHUB_ENV"
+          echo "AVF_CLIPFORGE_HOME=$RUNNER_TEMP/clipforge" >> "$GITHUB_ENV"
+      - name: Install MoneyPrinterTurbo
+        run: bash tools/install_moneyprinterturbo.sh
+      - name: Render project and measure its runtime
+        run: |
+          SOURCE="$(realpath -e -- "$INPUT_MANIFEST")"
+          [[ "$SOURCE" == "$GITHUB_WORKSPACE"/projects/*.json ]]
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install kokoro==0.9.4 soundfile
+          python -m tools.prepare_video_project "$SOURCE" --out "$RUNNER_TEMP/narration" --commercial
+          python tools/render_video_project.py "$RUNNER_TEMP/narration/manifest.json" \
+            --mpt-home "$AVF_MPT_HOME" --out output-v3
+      - name: Install ClipForge
+        run: bash tools/install_clipforge.sh
+      - name: Extract and validate six vertical drafts
+        run: |
+          "$AVF_CLIPFORGE_HOME/.venv/bin/python" tools/clipforge_drafts.py output-v3/documentary.mp4 \
+            --engine "$AVF_CLIPFORGE_HOME" --out output-v3/shorts
+      - name: Save review media and diagnostics
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: video-v3-review
+          path: |
+            output-v3/documentary.mp4
+            output-v3/render.json
+            output-v3/shorts/drafts/
+            output-v3/shorts/work/job.json
+            output-v3/shorts/work/job.log
+          if-no-files-found: warn
+          retention-days: 7

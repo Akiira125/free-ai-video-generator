@@ -1,0 +1,75 @@
+{
+  "profile": "history_mystery",
+  "status": "provisional_production_profile",
+  "language": "en",
+  "duration_minutes": {
+    "min": 30,
+    "target": 40,
+    "max": null
+  },
+  "shorts_seconds": {
+    "min": 30,
+    "max": 60
+  },
+  "editorial": {
+    "categories": [
+      "historical mysteries",
+      "unexplained disappearances",
+      "archaeological discoveries",
+      "forgotten history"
+    ],
+    "require_sources": true,
+    "distinguish_fact_hypothesis_legend": true,
+    "disclose_reconstructions": true
+  },
+  "visuals": {
+    "camera": "slow",
+    "max_zoom": 1.1,
+    "avoid_periodic_oscillation": true,
+    "require_scene_relevance": true
+  },
+  "voice": "kokoro:af_heart",
+  "budget_paid_api_eur": 0,
+  "publication": {
+    "platform": "youtube",
+    "require_human_approval": true,
+    "default_visibility": "private"
+  },
+  "first_topic_candidate": "The disappearance of the Franklin expedition",
+  "engine_candidate": "MoneyPrinterTurbo",
+  "archive_acotar": true,
+  "clipper": {
+    "enabled": true,
+    "status": "installer_committed_execution_pending",
+    "target_clips": 6,
+    "duration_seconds": {
+      "min": 30,
+      "max": 60
+    },
+    "aspect_ratio": "9:16",
+    "platforms": [
+      "youtube",
+      "tiktok",
+      "instagram",
+      "facebook"
+    ],
+    "prefer_existing_scene_timestamps": true,
+    "require_context_and_visual_review": true,
+    "require_human_approval": true,
+    "candidates": [
+      "https://github.com/fralapo/clippyme",
+      "https://github.com/StormFlyer/ai-youtube-shorts-generator",
+      "https://github.com/JASMEHRR/clipforge"
+    ],
+    "paid_api_budget_eur": 0,
+    "selected": "ClipForge",
+    "upstream": "https://github.com/JASMEHRR/clipforge",
+    "revision": "78420b5cf6e6d8aed9b06bd44b58f397b029a733",
+    "installer": "tools/install_clipforge.sh"
+  },
+  "commercial": {
+    "active_brand": "history-mysteries",
+    "first_release": "franklin-1845",
+    "state": "in_production"
+  }
+}
