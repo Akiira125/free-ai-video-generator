@@ -1,0 +1,72 @@
+[
+  {
+    "source": "YouTube about",
+    "url": "https://www.youtube.com/@MajesticAIStudio/about",
+    "checked_on": "2026-12-06",
+    "status": "Confirmé",
+    "limitation": "Chiffres instantanés, inscription distincte du premier upload"
+  },
+  {
+    "source": "YouTube Shorts",
+    "url": "https://www.youtube.com/@MajesticAIStudio/shorts",
+    "checked_on": "2026-12-06",
+    "status": "Confirmé",
+    "limitation": "Tri Oldest et vérification des dix fiches directes"
+  },
+  {
+    "source": "YouTube videos",
+    "url": "https://www.youtube.com/@MajesticAIStudio/videos",
+    "checked_on": "2026-12-06",
+    "status": "Confirmé",
+    "limitation": "Tri Oldest et Popular. Classement en vues cumulées"
+  },
+  {
+    "source": "Lisbon",
+    "url": "https://www.youtube.com/watch?v=016UwdqF5WU",
+    "checked_on": "2026-12-06",
+    "status": "Confirmé partiellement",
+    "limitation": "Métadonnées, sous-titres et quelques plans. Mix et découpage exhaustif non mesurés"
+  },
+  {
+    "source": "vidIQ",
+    "url": "https://vidiq.com/youtube-stats/channel/%40majesticaistudio/videos/",
+    "checked_on": "2026-12-06",
+    "status": "Source secondaire",
+    "limitation": "Dates UTC pour les longs. Compteurs de l’instantané ancien écartés"
+  },
+  {
+    "source": "Founder and channels",
+    "url": "https://majesticstudios.ai/about",
+    "checked_on": "2026-12-06",
+    "status": "Confirmé partiellement",
+    "limitation": "Fondateur et comptes liés. Antériorité inconnue"
+  },
+  {
+    "source": "Interview Chloe",
+    "url": "https://www.businessinsider.com/quit-job-now-makes-ai-videos-youtube-earns-more-money-2026-6",
+    "checked_on": "2026-12-06",
+    "status": "Déclaration du créateur",
+    "limitation": "Outils Chloe en 2026 uniquement"
+  },
+  {
+    "source": "Google Ads",
+    "url": "https://adstransparency.google.com/?region=anywhere",
+    "checked_on": "2026-12-06",
+    "status": "Inconnu",
+    "limitation": "Aucun compte identifiable dans les suggestions pour le domaine"
+  },
+  {
+    "source": "Meta Ads",
+    "url": "https://www.facebook.com/ads/library/?country=ALL&q=Majestic%20Studios&search_type=keyword_unordered&ad_type=all&active_status=all",
+    "checked_on": "2026-12-06",
+    "status": "Inconnu",
+    "limitation": "Recherche textuelle à homonymes, échantillon non attribué"
+  },
+  {
+    "source": "Workflow",
+    "url": "https://github.com/Akiira125/free-ai-video-generator/blob/683cb95536b7bad7b781bfb2955ce557687b9a48/.github/workflows/franklin-v2-a-production.yml",
+    "checked_on": "2026-12-06",
+    "status": "Confirmé",
+    "limitation": "Master A et composants. Conformité audiovisuelle non évaluée"
+  }
+]
