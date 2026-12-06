@@ -1,4 +1,4 @@
-# Isolated 90-second review render.
+# Isolated 90-second review render. Trigger isolated push build for prototype D.
 name: Franklin V2 Cinematic Prototype D
 
 on:
