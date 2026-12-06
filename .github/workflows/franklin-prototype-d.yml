@@ -1,0 +1,58 @@
+name: Franklin V2 Cinematic Prototype D
+
+on:
+  push:
+    branches: [feature/ai-video-factory-v2]
+    paths: ['.github/workflows/franklin-prototype-d.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: franklin-prototype-d-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      HF_HUB_DISABLE_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: astral-sh/setup-uv@v6
+      - name: Test timing and continuity inputs
+        run: python tests/test_cinematic_timeline.py
+        env:
+          PYTHONPATH: .
+      - name: Install CPU dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg espeak-ng libsndfile1 libgl1 libglib2.0-0t64 fonts-dejavu-core
+          echo "AVF_MPT_HOME=$RUNNER_TEMP/moneyprinterturbo" >> "$GITHUB_ENV"
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install kokoro==0.9.4 soundfile Pillow
+      - name: Prepare archive shots and approved Kokoro voice
+        run: |
+          python -m tools.cinematic_prototype prepare projects/franklin/v4/d.json "$RUNNER_TEMP/variant"
+      - name: Assemble in MoneyPrinterTurbo
+        run: |
+          bash tools/install_moneyprinterturbo.sh
+          python tools/render_video_project.py "$RUNNER_TEMP/variant/manifest.json" \
+            --mpt-home "$AVF_MPT_HOME" --out "$RUNNER_TEMP/assembled" --chapter
+      - name: Mix and verify the review master
+        run: |
+          python -m tools.cinematic_prototype master "$RUNNER_TEMP/variant" "$RUNNER_TEMP/assembled" review
+      - name: Save review files
+        uses: actions/upload-artifact@v4
+        with:
+          name: franklin-v2-cinematic-prototype-d
+          path: review/
+          if-no-files-found: error
+          retention-days: 30
